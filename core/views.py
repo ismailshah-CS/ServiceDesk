@@ -1,0 +1,60 @@
+import json
+
+from django.shortcuts import render
+from accounts.models import User
+from core.models import SystemMaster
+from organization.models import Company, Department, Team
+from tickets.models import Ticket
+from django.contrib.auth.decorators import login_required
+
+
+def landing_page(request):
+    return render(request,"core/landing_page.html")
+
+
+@login_required
+def dashboard(request):
+    user = request.user
+
+    if user.role == "CUSTOMER":
+        context = {
+            "open_tickets": Ticket.objects.filter(status="OPEN",customer_id = user.id,company_id = user.company).count(),
+            "assigned_tickets": Ticket.objects.filter(status="ASSIGNED",customer_id = user.id,company_id = user.company).count(),
+            "in_progress_tickets": Ticket.objects.filter(status="IN_PROGRESS",customer_id = user.id,company_id = user.company).count(),
+            "pending_tickets": Ticket.objects.filter(status="PENDING",customer_id = user.id,company_id = user.company).count(),
+            "resolved_tickets": Ticket.objects.filter(status="RESOLVED",customer_id = user.id,company_id = user.company).count(),
+            "closed_tickets": Ticket.objects.filter(status="CLOSED",customer_id = user.id,company_id = user.company).count(),
+        }
+
+    elif user.role == "COMPANY_ADMIN" or user.role=="MANAGER":
+        context = {
+            "open_tickets": Ticket.objects.filter(status="OPEN",company_id = user.company).count(),
+            "assigned_tickets": Ticket.objects.filter(status="ASSIGNED",company_id = user.company).count(),
+            "in_progress_tickets": Ticket.objects.filter(status="IN_PROGRESS",company_id = user.company).count(),
+            "pending_tickets": Ticket.objects.filter(status="PENDING",company_id = user.company).count(),
+            "resolved_tickets": Ticket.objects.filter(status="RESOLVED",company_id = user.company).count(),
+            "closed_tickets": Ticket.objects.filter(status="CLOSED",company_id = user.company).count(),
+        }
+
+    elif user.role == "AGENT":
+        context = {
+            "open_tickets": Ticket.objects.filter(status="OPEN",assigned_agent_id = user).count(),
+            "assigned_tickets": Ticket.objects.filter(status="ASSIGNED",assigned_agent_id = user).count(),
+            "in_progress_tickets": Ticket.objects.filter(status="IN_PROGRESS",assigned_agent_id = user).count(),
+            "pending_tickets": Ticket.objects.filter(status="PENDING",assigned_agent_id = user).count(),
+            "resolved_tickets": Ticket.objects.filter(status="RESOLVED",assigned_agent_id = user).count(),
+            "closed_tickets": Ticket.objects.filter(status="CLOSED",assigned_agent_id = user).count(),
+        }
+
+    elif user.role == "SUPER_ADMIN":
+        context = {
+            "organizations": Company.objects.count(),
+            "departmnets": Department.objects.count(),
+            "teams": Team.objects.count(),
+            "users": User.objects.exclude(role="SUPER_ADMIN").count(),
+            "created_tickets": Ticket.objects.count(),
+            "closed_tickets": Ticket.objects.filter(status="CLOSED").count(),
+        }
+
+    
+    return render(request,"core/dashboard.html",context)

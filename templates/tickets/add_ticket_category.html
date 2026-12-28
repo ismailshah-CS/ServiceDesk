@@ -1,0 +1,123 @@
+
+{% extends "base.html" %}
+{% block title %}Add Ticket Category | ServiceDesk{% endblock %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+
+            <!-- Page Heading -->
+            <div class="text-center mb-4">
+                <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width: 65px; height: 65px;">
+                    <i class="bi bi-tags-fill text-primary fs-2"></i>
+                </div>
+
+                <h3 class="fw-bold mb-2">Add Ticket Category</h3>
+                <p class="text-muted mb-0">
+                    Create a category to organize and manage support tickets.
+                </p>
+            </div>
+
+            <!-- Error Message -->
+            {% if error %}
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+                    {{ error }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endif %}
+
+            <!-- Main Card -->
+            <div class="card shadow border-0 rounded-4 overflow-hidden">
+
+                <!-- Card Header -->
+                <div class="card-header bg-primary text-white border-0 p-4">
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-tag-fill me-2"></i>
+                        Category Information
+                    </h5>
+                    <p class="small text-white-50 mb-0">
+                        Enter the details for your new ticket category.
+                    </p>
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body p-4 p-md-5">
+
+                    <form method="POST" action="">
+                        {% csrf_token %}
+
+                        <!-- Category Name -->
+                        <div class="mb-4">
+                            <label for="name" class="form-label fw-semibold">
+                                <i class="bi bi-bookmark text-primary me-2"></i>
+                                Ticket Category <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                name="name"
+                                id="name"
+                                class="form-control form-control-lg"
+                                placeholder="Enter ticket category"
+                                required
+                            >
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-semibold">
+                                <i class="bi bi-card-text text-primary me-2"></i>
+                                Description
+                            </label>
+
+                            <textarea
+                                name="description"
+                                id="description"
+                                class="form-control"
+                                rows="4"
+                                placeholder="Enter category description"
+                            ></textarea>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Buttons -->
+                        <div class="d-flex flex-column flex-sm-row gap-2">
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary btn-lg flex-grow-1 fw-semibold"
+                            >
+                                <i class="bi bi-plus-circle-fill me-2"></i>
+                                Add Category
+                            </button>
+
+                            <a
+                                href="{% url 'view_ticket_categories' id %}"
+                                class="btn btn-outline-secondary btn-lg fw-semibold"
+                            >
+                                <i class="bi bi-arrow-left me-2"></i>
+                                Back
+                            </a>
+
+                        </div>
+
+                    </form>
+                </div>
+
+                <div class="card-footer bg-light border-0 text-center py-3">
+                    <small class="text-muted">
+                        <i class="bi bi-shield-check me-1"></i>
+                        ServiceDesk Ticket Category Management
+                    </small>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

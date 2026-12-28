@@ -1,0 +1,150 @@
+
+{% extends "base.html" %}
+{% block title %}Add Department | ServiceDesk{% endblock %}
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-9 col-lg-7 col-xl-6">
+
+            <!-- Department Card -->
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+
+                <!-- Header -->
+                <div class="card-header bg-primary text-white border-0 p-4">
+
+                    <div class="d-flex align-items-center gap-3">
+
+                        <div class="bg-white bg-opacity-25 rounded-3 p-3">
+                            <i class="bi bi-building-add fs-3"></i>
+                        </div>
+
+                        <div>
+                            <h4 class="fw-bold mb-1">Add Department</h4>
+                            <p class="mb-0 small text-white-50">
+                                Create a new department for your organization
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Form Body -->
+                <div class="card-body p-4 p-md-5">
+                    {% if error %}
+                    <div class="alert alert-danger alert-dismissible fade show rounded-3"
+                         role="alert">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        {{ error }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endif %}
+
+                    <form action="{% url 'add_department' %}" method="post">
+                        {% csrf_token %}
+
+                        <!-- Department Information -->
+                        <div class="mb-4">
+
+                            <h6 class="fw-bold text-primary mb-3">
+                                <i class="bi bi-diagram-3 me-2"></i>
+                                Department Information
+                            </h6>
+
+                            <!-- Organization -->
+                            <div class="mb-3">
+
+                                <label for="company" class="form-label fw-semibold">
+                                    Select Organization
+                                </label>
+
+                                <select name="company"
+                                        id="company"
+                                        class="form-select form-select-lg"
+                                        required>
+
+            
+                                    <option value="{{ company.id }}" selected>
+                                        {{ company.name }}
+                                    </option>
+                                    
+
+                                </select>
+
+                            </div>
+
+                            <!-- Department Name -->
+                            <div class="mb-3">
+
+                                <label for="department" class="form-label fw-semibold">
+                                    Department Name
+                                </label>
+
+                                <input type="text"
+                                       name="department"
+                                       id="department"
+                                       class="form-control form-control-lg"
+                                       placeholder="Enter department name"
+                                       required>
+
+                            </div>
+
+                            <!-- Description -->
+                            <div class="mb-3">
+
+                                <label for="description" class="form-label fw-semibold">
+                                    Department Description
+                                </label>
+
+                                <textarea name="description"
+                                          id="description"
+                                          class="form-control"
+                                          rows="4"
+                                          placeholder="Enter department description"
+                                          required></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Buttons -->
+                        <div class="d-grid gap-3">
+
+                            <button type="submit"
+                                    class="btn btn-primary btn-lg fw-semibold shadow-sm">
+                                <i class="bi bi-plus-circle me-2"></i>
+                                Add Department
+                            </button>
+
+                            <a href="{% url 'home' %}"
+                               class="btn btn-outline-secondary btn-lg fw-semibold">
+                                <i class="bi bi-arrow-left me-2"></i>
+                                Back to Home
+                            </a>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+                <!-- Footer -->
+                <div class="card-footer bg-body-tertiary border-0 text-center py-3">
+                    <small class="text-secondary">
+                        <i class="bi bi-shield-check text-success me-1"></i>
+                        ServiceDesk Department Management
+                    </small>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock content %}

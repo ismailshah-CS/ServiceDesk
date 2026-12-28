@@ -1,0 +1,267 @@
+
+{% extends "base.html" %}
+{% block title %}Create Ticket | ServiceDesk{% endblock %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-9">
+
+            <!-- Page Heading -->
+            <div class="text-center mb-4">
+                <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width: 65px; height: 65px;">
+                    <i class="bi bi-ticket-detailed-fill text-primary fs-2"></i>
+                </div>
+
+                <h3 class="fw-bold mb-2">Create New Ticket</h3>
+                <p class="text-muted mb-0">
+                    Submit your issue with the required details and attachments.
+                </p>
+            </div>
+
+            <!-- Error Message -->
+            {% if error %}
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+                    {{ error }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endif %}
+
+            <!-- Main Card -->
+            <div class="card shadow border-0 rounded-4 overflow-hidden">
+
+                <!-- Card Header -->
+                <div class="card-header bg-primary text-white border-0 p-4">
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-pencil-square me-2"></i>
+                        Ticket Information
+                    </h5>
+                    <p class="small text-white-50 mb-0">
+                        Fill in the details below to create your support ticket.
+                    </p>
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body p-4 p-md-5">
+
+                    <form method="POST" action="" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <!-- Basic Information -->
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-info-circle-fill text-primary me-2"></i>
+                            Basic Information
+                        </h6>
+
+                        <div class="row">
+
+                            <!-- Company -->
+                            <div class="col-md-6 mb-4">
+                                <label for="company" class="form-label fw-semibold">
+                                    Select Company <span class="text-danger">*</span>
+                                </label>
+
+                                <select name="company" id="company" class="form-select form-select-lg" required>
+                                    <option value="{{ context.company.id }}" selected>
+                                            {{ context.company.name }}
+                                        </option>
+                                </select>
+                            </div>
+
+                            <!-- Customer -->
+                            <div class="col-md-6 mb-4">
+                                <label for="customer" class="form-label fw-semibold">
+                                    Select Customer <span class="text-danger">*</span>
+                                </label>
+
+                                <select name="customer" id="customer" class="form-select form-select-lg" required>
+                                {% if user.role == "CUSTOMER" %}
+                                    <option value="{{ user.id }}" selected disabled>
+                                        {{user.first_name}} {{ user.last_name }}
+                                    </option>
+                                    {% else %}
+                                    <option value="" selected disabled>
+                                        Select Customer
+                                    </option>
+
+                                    {% for i in context.customers %}
+                                        <option value="{{ i.id }}" {% if context.customer_id.id == i.id %} selected {% endif %}>
+                                            {{ i.first_name }} {{ i.last_name }}
+                                        </option>
+                                    {% endfor %}
+                                {% endif %}
+                                </select>
+                            </div>
+
+                           
+                            <!-- Category -->
+                            <div class="col-md-6 mb-4">
+                                <label for="category" class="form-label fw-semibold">
+                                    Select Category <span class="text-danger">*</span>
+                                </label>
+
+                                <select name="category" id="category" class="form-select form-select-lg" required>
+                                    <option value="" selected disabled>
+                                        Select Category
+                                    </option>
+                                
+                                    {% for i in context.categories %}
+                                        <option value="{{ i.id }}" {% if context.category_id.id == i.id %} selected {% endif %}>
+                                            {{ i.name }}
+                                        </option>
+                                    {% endfor %}
+                                   
+                                </select>
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Issue Details -->
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-card-text text-primary me-2"></i>
+                            Issue Details
+                        </h6>
+
+                        <!-- Subject -->
+                        <div class="mb-4">
+                            <label for="subject" class="form-label fw-semibold">
+                                Ticket Subject <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                value="{% if context.subject %} {{context.subject}} {% endif %}"
+                                type="text"
+                                name="subject"
+                                id="subject"
+                                class="form-control form-control-lg"
+                                placeholder="Enter ticket subject"
+                                required>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-semibold">
+                                Description <span class="text-danger">*</span>
+                            </label>
+
+                            <textarea
+                                name="description"
+                                id="description"
+                                class="form-control"
+                                rows="5"
+                                placeholder="Describe your issue in detail..."
+                                required>{% if context.description %} {{context.description}} {% endif %}</textarea>
+                        </div>
+
+                        <!-- Priority -->
+                        <div class="mb-4">
+                            <label for="priority" class="form-label fw-semibold">
+                                Select Priority <span class="text-danger">*</span>
+                            </label>
+
+                            <select name="priority" id="priority" class="form-select form-select-lg" required>
+                            
+                                <option value="" selected disabled>
+                                    Select Priority
+                                </option>
+                            
+                                {% for key, value in context.priorities %}
+                                    <option value="{{ key }}" {% if context.priority == key %} selected {% endif %}>
+                                        {{ value }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Attachments -->
+                        <h6 class="fw-bold mb-3">
+                            <i class="bi bi-paperclip text-primary me-2"></i>
+                            Attachments
+                        </h6>
+
+                        <p class="text-muted small mb-3">
+                            Add a file name and upload supporting images or documents if required.
+                        </p>
+
+                        <!-- File Name -->
+                        <div class="mb-4">
+                            <label for="filename" class="form-label fw-semibold">
+                                File Name
+                            </label>
+
+                            <input
+                                value="{% if context.filename %} {{context.filename}} {% endif %}"
+                                type="text"
+                                name="filename"
+                                id="filename"
+                                class="form-control form-control-lg"
+                                placeholder="Enter file name">
+                        </div>
+
+                        <!-- File Upload -->
+                        <div class="mb-4">
+                            <label for="file" class="form-label fw-semibold">
+                                Upload Images or Documents
+                            </label>
+
+                            <input
+                                type="file"
+                                name="file"
+                                id="file"
+                                class="form-control form-control-lg"
+                                multiple
+                                accept="image/*,.pdf,.doc,.jpg,.jpeg,.png"
+                            >
+
+                            <div class="form-text">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Supported formats: PNG, JPEG, JPG and PDF.
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Buttons -->
+                        <div class="d-flex flex-column flex-sm-row gap-2">
+
+                            <button
+                                type="submit"
+                                class="btn btn-primary btn-lg flex-grow-1 fw-semibold"
+                            >
+                                <i class="bi bi-plus-circle-fill me-2"></i>
+                                Create Ticket
+                            </button>
+
+                            <a
+                                href="{% url 'dashboard' %}"
+                                class="btn btn-outline-secondary btn-lg fw-semibold"
+                            >
+                                <i class="bi bi-arrow-left me-2"></i>
+                                Back
+                            </a>
+
+                        </div>
+
+                    </form>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="card-footer bg-light border-0 text-center py-3">
+                    <small class="text-muted">
+                        <i class="bi bi-shield-check me-1"></i>
+                        ServiceDesk Ticket Management
+                    </small>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

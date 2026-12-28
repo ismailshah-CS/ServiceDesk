@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}Add Team Members | ServiceDesk{% endblock %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-9 col-lg-7 col-xl-6">
+
+            <!-- Page Heading -->
+            <div class="text-center mb-4">
+                <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width: 65px; height: 65px;">
+                    <i class="bi bi-person-plus-fill text-primary fs-2"></i>
+                </div>
+
+                <h3 class="fw-bold mb-2">Add Team Member</h3>
+                <p class="text-muted mb-0">
+                    Assign a user to your selected team.
+                </p>
+            </div>
+
+            <!-- Error Message -->
+            {% if error %}
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+                    {{ error }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endif %}
+
+            <!-- Main Card -->
+            <div class="card border-0 shadow rounded-4 overflow-hidden">
+
+                <!-- Card Header -->
+                <div class="card-header bg-primary text-white border-0 p-4">
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-people-fill me-2"></i>
+                        Team Member Information
+                    </h5>
+                    <p class="mb-0 small text-white-50">
+                        Fill in the details below to add a member.
+                    </p>
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body p-4 p-md-5">
+
+                    <form action="" method="POST">
+                        {% csrf_token %}
+
+                        <!-- Department -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-building text-primary me-2"></i>
+                                Department
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control form-control-lg bg-light"
+                                value="{{ context.department.name }}"
+                                readonly
+                            >
+                            <div class="form-text">
+                                <i class="bi bi-lock-fill me-1"></i>
+                                Department is automatically selected.
+                            </div>
+                        </div>
+
+                        <!-- Team -->
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">
+                                <i class="bi bi-people text-primary me-2"></i>
+                                Team
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control form-control-lg bg-light"
+                                value="{{ context.team.name }}"
+                                readonly>
+
+                            <div class="form-text">
+                                <i class="bi bi-lock-fill me-1"></i>
+                                Team is automatically selected.
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <h6 class="fw-bold mb-3">Member Details</h6>
+
+                        <!-- Select Member -->
+                        <div class="mb-4">
+                            <label for="name" class="form-label fw-semibold">
+                                Select Member <span class="text-danger">*</span>
+                            </label>
+
+                            <select
+                                name="name"
+                                id="name"
+                                class="form-select form-select-lg"
+                                required>
+                                
+                                <option value="" selected disabled>
+                                    Choose A Team Member
+                                </option>
+
+                                {% for i in context.users %}
+                                    <option value="{{ i.id }}">
+                                        {{ i.first_name }} {{ i.last_name }}
+                                    </option>
+                                {% empty %}
+                                    <option disabled> No Agent Found </option>
+                                {% endfor %}
+                            </select>
+
+                            <div class="form-text">
+                                Select the agent you want to assign to this team.
+                            </div>
+                        </div>
+
+                        <!-- Designation -->
+                        <div class="mb-4">
+                            <label for="designation" class="form-label fw-semibold">
+                                Designation <span class="text-danger">*</span>
+                            </label>
+
+                            <textarea
+                                name="designation"
+                                id="designation"
+                                class="form-control"
+                                rows="3"
+                                placeholder="Enter member designation"
+                                required
+                            ></textarea>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-grid gap-3">
+                            <button
+                                type="submit"
+                                class="btn btn-primary btn-lg fw-semibold"
+                            >
+                                <i class="bi bi-person-check-fill me-2"></i>
+                                Add Team Member
+                            </button>
+
+                            <a
+                                href="{% url 'home' %}"
+                                class="btn btn-outline-secondary btn-lg fw-semibold">
+                                <i class="bi bi-arrow-left me-2"></i>
+                                Back to Home
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="card-footer bg-light border-0 text-center py-3">
+                    <small class="text-muted">
+                        <i class="bi bi-shield-check me-1"></i>
+                        ServiceDesk Team Management
+                    </small>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock content %}

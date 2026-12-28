@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% block title %}View & Add Teams | ServiceDesk{% endblock %}
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+                <i class="bi bi-info-circle-fill me-2"></i>
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Error -->
+    {% if error %}
+    <div class="alert alert-danger alert-dismissible fade show shadow-sm rounded-3 mb-4">
+        <i class="bi bi-exclamation-circle me-2"></i>
+        {{ error }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+
+
+
+    <!-- Page Heading -->
+    {% if user.role == "COMPANY_ADMIN" or user.role == "MANAGER" %}
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold mb-2">
+                <i class="bi bi-people-fill text-primary me-2"></i>
+                Team Management
+            </h3>
+            <p class="text-muted mb-0">
+                Manage teams and departments of
+                <span class="fw-semibold text-primary">{{ company.name }}</span>
+            </p>
+        </div>
+
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary fw-semibold">
+            <i class="bi bi-arrow-left me-2"></i>
+            Back to Home
+        </a>
+    </div>
+
+    <!-- Add Team Card -->
+    <div class="row justify-content-center mb-5">
+        <div class="col-12 col-xl-8">
+            <div class="card border-0 shadow rounded-4 overflow-hidden">
+
+                <div class="card-header bg-primary text-white border-0 p-4">
+                    <h5 class="fw-bold mb-1">
+                        <i class="bi bi-plus-circle-fill me-2"></i>
+                        Add New Team
+                    </h5>
+                    <p class="small text-white-50 mb-0">
+                        Create a new team under one of your departments.
+                    </p>
+                </div>
+
+                <div class="card-body p-4 p-md-5">
+
+                    <form action="" method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-4">
+                            <label for="department" class="form-label fw-semibold">
+                                <i class="bi bi-building text-primary me-2"></i>
+                                Select Department <span class="text-danger">*</span>
+                            </label>
+
+                            <select name="department" id="department" class="form-select form-select-lg" required>
+                                <option value="" disabled selected>
+                                    Choose a Department
+                                </option>
+
+                                {% for j in company.departments.all %}
+                                    <option value="{{ j.id }}">
+                                        {{ j.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="name" class="form-label fw-semibold">
+                                <i class="bi bi-people text-primary me-2"></i>
+                                Team Name <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                name="name"
+                                id="name"
+                                class="form-control form-control-lg"
+                                placeholder="Enter team name"
+                                required
+                            >
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-semibold">
+                                <i class="bi bi-card-text text-primary me-2"></i>
+                                Description
+                            </label>
+
+                            <textarea
+                                name="description"
+                                id="description"
+                                class="form-control"
+                                rows="3"
+                                placeholder="Enter team description"
+                            ></textarea>
+                        </div>
+
+                        <div class="d-flex flex-column flex-sm-row gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg flex-grow-1 fw-semibold">
+                                <i class="bi bi-plus-circle me-2"></i>
+                                Add Team
+                            </button>
+
+                            <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-lg fw-semibold">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Department Teams Heading -->
+    <div class="mb-4">
+        <h4 class="fw-bold mb-2">
+            <i class="bi bi-diagram-3-fill text-primary me-2"></i>
+            Department Teams of {{ company.name }}
+        </h4>
+        <p class="text-muted mb-0">
+            View and manage all teams registered under each department.
+        </p>
+    </div>
+
+    <!-- Department-wise Teams -->
+    {% for j in company.departments.all %}
+
+        <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+
+            <!-- Department Header -->
+            <div class="card-header bg-white border-bottom p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-building text-primary me-2"></i>
+                        {{ j.name }}
+                    </h5>
+
+                    <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
+                        <i class="bi bi-people-fill me-1"></i>
+                        {{ j.teams.all|length }} Teams
+                    </span>
+
+                </div>
+            </div>
+
+            <!-- Teams Table -->
+            <div class="card-body p-0">
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th class="text-center py-3">Sr. No.</th>
+                                <th class="py-3">Team Name</th>
+                                <th class="py-3">Description</th>
+                                <th class="text-center py-3">Status</th>
+                                <th class="text-center py-3">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for k in j.teams.all %}
+                                <tr>
+                                    <td class="text-center fw-semibold">
+                                        {{ forloop.counter }}
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="bg-primary bg-opacity-10 rounded-3 p-2">
+                                                <i class="bi bi-people-fill text-primary"></i>
+                                            </div>
+                                            <span class="fw-semibold">{{ k.name }}</span>
+                                        </div>
+                                    </td>
+
+                                    <td class="text-muted">
+                                        {{ k.description|default:"No description" }}
+                                    </td>
+
+                                    <td class="text-center">
+                                        {% if k.is_active %}
+                                            <span class="badge bg-success-subtle text-success rounded-pill px-3 py-2">
+                                                <i class="bi bi-check-circle-fill me-1"></i>
+                                                Active
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2">
+                                                <i class="bi bi-x-circle-fill me-1"></i>
+                                                Inactive
+                                            </span>
+                                        {% endif %}
+                                    </td>
+
+                                    <td class="text-center">
+                                        <a href=""
+                                            class="btn btn-sm btn-outline-primary fw-semibold">
+                                            <i class="bi bi-person-plus-fill me-1"></i>
+                                            View Members
+                                        </a>
+
+                                        {% if user.role in '"COMPANY_ADMIN","MANAGER"' %}
+                                        <a href="{% url 'add_team_member' k.id %}"
+                                            class="btn btn-sm btn-outline-primary fw-semibold">
+                                            <i class="bi bi-person-plus-fill me-1"></i>
+                                            Add Members
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+
+                            {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5">
+                                        <i class="bi bi-inbox display-6 text-muted"></i>
+                                        <p class="fw-semibold text-muted mt-3 mb-1">
+                                            No Teams Available
+                                        </p>
+                                        <small class="text-muted">
+                                            There are currently no teams in this department.
+                                        </small>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+    {% empty %}
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-building display-5 text-muted"></i>
+                <h5 class="fw-bold mt-3">No Departments Found</h5>
+                <p class="text-muted mb-0">
+                    No departments found.
+                </p>
+            </div>
+        </div>
+    {% endfor %}
+
+</div>
+
+
+{% endblock content %}

@@ -1,0 +1,276 @@
+
+{% extends "base.html" %}
+{% block title %}Ticket Details | ServiceDesk{% endblock %}
+{% block content %}
+
+<div class="container py-4">
+
+    {% for i in ticket %}
+
+        <!-- Page Heading -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <h3 class="fw-bold mb-2">
+                    <i class="bi bi-ticket-detailed-fill text-primary me-2"></i>
+                    Ticket Details
+                </h3>
+                <p class="text-muted mb-0">
+                    Complete information about ticket
+                    <span class="fw-bold text-primary">{{ i.ticket_number }}</span>
+                </p>
+            </div>
+
+            <a href="{% url 'view_assigned_tickets' %}" class="btn btn-outline-secondary fw-semibold">
+                <i class="bi bi-arrow-left me-2"></i>
+                Back
+            </a>
+        </div>
+
+        <!-- Ticket Information -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+            <div class="card-header bg-primary text-white border-0 p-3 p-md-4">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-ticket-perforated-fill me-2"></i>
+                    Ticket Information
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-muted">Ticket Number</label>
+                        <input type="text" class="form-control bg-light"
+                               value="{{ i.ticket_number }}" readonly>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-muted">Subject</label>
+                        <input type="text" class="form-control bg-light"
+                               value="{{ i.subject }}" readonly>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold text-muted">Description</label>
+                        <textarea class="form-control bg-light" rows="4"
+                                  readonly>{{ i.description }}</textarea>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold text-muted">Priority</label>
+                        <input type="text" class="form-control bg-light"
+                               value="{{ i.priority }}" readonly>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold text-muted">Status</label>
+                        <input type="text" class="form-control bg-light"
+                               value="{{ i.status }}" readonly>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold text-muted">Created On</label>
+                        <input type="text" class="form-control bg-light"
+                               value="{{ i.created_at }}" readonly>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Organization Information -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom p-3 p-md-4">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-building-fill text-primary me-2"></i>
+                    Organization Information
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-4">
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold text-muted">Company</label>
+                        <input type="text" class="form-control bg-light"
+                               value="{{ i.company_id.name }}" readonly>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold text-muted">Department</label>
+                        <input type="text" class="form-control bg-light"
+                               value="{{ i.department_id.name }}" readonly>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold text-muted">Category</label>
+                        <input type="text" class="form-control bg-light"
+                               value="{{ i.category_id.name }}" readonly>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Information -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+            <div class="card-header bg-white border-bottom p-3 p-md-4">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-person-circle text-primary me-2"></i>
+                    Customer Information
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-muted">Customer ID</label>
+                        <input type="text" class="form-control bg-light"
+                               value="{{ i.customer_id.id }}" readonly>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold text-muted">Customer Name</label>
+                        <input type="text" class="form-control bg-light"
+                               value="{{ i.customer_id.first_name }} {{ i.customer_id.last_name }}"
+                               readonly>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Assignment Information -->
+        {% if user.role != "CUSTOMER" %}
+            <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+
+                <div class="card-header bg-white border-bottom p-3 p-md-4">
+                    <h5 class="fw-bold mb-0">
+                        <i class="bi bi-people-fill text-primary me-2"></i>
+                        Assignment Information
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="row g-4">
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-muted">Assigned Team</label>
+
+                            {% if i.assigned_team_id %}
+                                <input type="text" class="form-control bg-light"
+                                       value="{{ i.assigned_team_id.name }}" readonly>
+                            {% else %}
+                                <input type="text" class="form-control bg-light"
+                                       value="Not Assigned Yet" readonly>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold text-muted">Assigned Agent</label>
+
+                            {% if i.assigned_agent_id %}
+                                <input type="text" class="form-control bg-light"
+                                       value="{{ i.assigned_agent_id.first_name }} {{ i.assigned_agent_id.last_name }}"
+                                       readonly>
+                            {% else %}
+                                <input type="text" class="form-control bg-light"
+                                       value="Not Assigned Yet" readonly>
+                            {% endif %}
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Ticket Attachments -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden">
+
+            <div class="card-header bg-white border-bottom p-3 p-md-4">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-paperclip text-primary me-2"></i>
+                    Ticket Attachments
+                </h5>
+            </div>
+
+            <div class="card-body p-4">
+
+                {% for attachment in i.tkt_attachment.all %}
+
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 border rounded-3 p-3 mb-3">
+
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-primary bg-opacity-10 rounded-3 p-3">
+                                <i class="bi bi-file-earmark-text-fill text-primary fs-4"></i>
+                            </div>
+
+                            <div>
+                                <h6 class="fw-semibold mb-1">
+                                    {{ attachment.filename }}
+                                </h6>
+
+                                <small class="text-muted">
+                                    <i class="bi bi-hdd me-1"></i>
+                                    File Size: {{ attachment.file_size }} bytes
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+
+                            <a href="{{ attachment.file.url }}"
+                               target="_blank"
+                               class="btn btn-outline-primary btn-sm fw-semibold">
+                                <i class="bi bi-eye me-1"></i>
+                                View
+                            </a>
+
+                            <a href="{% url 'download_attachment' attachment.id %}"
+                               class="btn btn-success btn-sm fw-semibold">
+                                <i class="bi bi-download me-1"></i>
+                                Download
+                            </a>
+
+                        </div>
+                    </div>
+
+                {% empty %}
+
+                    <div class="text-center py-5">
+                        <i class="bi bi-file-earmark-x display-4 text-muted"></i>
+                        <h6 class="fw-bold mt-3">No Attachments Found</h6>
+                        <p class="text-muted mb-0">
+                            No files have been uploaded for this ticket.
+                        </p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+        </div>
+
+    {% empty %}
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body text-center py-5">
+                <i class="bi bi-ticket-perforated display-4 text-muted"></i>
+                <h5 class="fw-bold mt-3">No Ticket Details Found</h5>
+                <p class="text-muted mb-3">
+                    The requested ticket information is unavailable.
+                </p>
+
+                <a href="{% url 'view_assigned_tickets' %}"
+                   class="btn btn-primary">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Back to Tickets
+                </a>
+            </div>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock content %}

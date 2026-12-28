@@ -1,0 +1,337 @@
+
+{% extends "base.html" %}
+{% block title %}Organizations | ServiceDesk{% endblock %}
+{% block content %}
+
+
+<div class="container-fluid py-4 px-4">
+
+    <!-- Messages -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm rounded-3"
+                 role="alert">
+                {{ message }}
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Page Header -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-4">
+
+                <div>
+                    <span class="badge bg-primary-subtle text-primary px-3 py-2 mb-3">
+                        <i class="bi bi-buildings me-2"></i>
+                        ORGANIZATION MANAGEMENT
+                    </span>
+
+                    <h3 class="fw-bold text-dark mb-2">
+                        Organizations
+                    </h3>
+
+                    <p class="text-secondary mb-0">
+                        Manage organizations, departments and support operations.
+                    </p>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex flex-wrap gap-2">
+
+                    {% if user.role == "SUPER_ADMIN" %}
+                    <a href="{% url 'add_company' %}"
+                       class="btn btn-primary px-3 py-2 fw-semibold shadow-sm">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Add Organization
+                    </a>
+                    {% endif %}
+
+                    {% if user.role == "COMPANY_ADMIN" %}
+                    <a href="{% url 'add_department' %}"
+                       class="btn btn-outline-primary px-3 py-2 fw-semibold">
+                        <i class="bi bi-diagram-3 me-2"></i>
+                        Add Department
+                    </a>
+                    {% endif %}
+
+                    {% if user.role != "SUPER_ADMIN" %}
+                    <a href="{% url 'create_tickets' %}"
+                       class="btn btn-outline-success px-3 py-2 fw-semibold">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Create Ticket
+                    </a>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+
+        <div class="card-header bg-white border-bottom p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <div>
+                    <h5 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-buildings text-primary me-2"></i>
+                        Organization List
+                    </h5>
+                    <p class="text-secondary small mb-0">
+                        View and manage registered organizations.
+                    </p>
+                </div>
+
+                <span class="badge bg-primary-subtle text-primary px-3 py-2">
+                    <i class="bi bi-list-ul me-1"></i>
+                    Organizations
+                </span>
+
+            </div>
+        </div>
+
+        <div class="card-body p-0">
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle text-center mb-0">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="py-3">Sr. No.</th>
+                            <th class="py-3 text-start">Organization</th>
+                            <th class="py-3">Email</th>
+                            <th class="py-3">Phone</th>
+                            <th class="py-3">Address</th>
+                            <th class="py-3">Status</th>
+                            <th class="py-3">Departments</th>
+                            {% if user.role == "SUPER_ADMIN" %}
+                            <th class="py-3">Actions</th>
+                            {% endif %}
+                            <th class="py-3">Support Management</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for i in company %}
+                        <tr>
+
+                            <td class="fw-semibold text-secondary">
+                                {{ forloop.counter }}
+                            </td>
+
+                            <td class="text-start">
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="bg-primary-subtle text-primary rounded-3 p-2">
+                                        <i class="bi bi-building fs-5"></i>
+                                    </div>
+                                    <span class="fw-semibold text-dark">
+                                        {{ i.name }}
+                                    </span>
+                                </div>
+                            </td>
+
+                            <td class="text-secondary">
+                                {{ i.email }}
+                            </td>
+
+                            <td class="text-nowrap text-secondary">
+                                {{ i.phone }}
+                            </td>
+
+                            <td class="text-secondary">
+                                {{ i.address }}
+                            </td>
+
+                            <!-- Status -->
+                           
+                            <td>
+                                <div class="d-flex align-items-center justify-content-center gap-2">
+                                    <span
+                                        id="statusLabel_{{ i.id }}"
+                                        class="badge rounded-pill px-3 py-2
+                                        {% if i.is_active %}
+                                            bg-success-subtle text-success
+                                        {% else %}
+                                            bg-danger-subtle text-danger
+                                        {% endif %}">
+
+                                        {% if i.is_active %}
+                                            <i class="bi bi-check-circle-fill me-1"></i> Active
+                                        {% else %}
+                                            <i class="bi bi-x-circle-fill me-1"></i> Inactive
+                                        {% endif %}
+
+                                    </span>
+                                </div>
+                            </td>
+
+
+
+                            <!-- Departments -->
+                            <td>
+                                <div class="d-flex flex-wrap justify-content-center gap-2">
+
+                                    {% for j in i.departments.all %}
+                                        {% if j.is_active %}
+
+                                        <div class="d-inline-flex align-items-center gap-2 bg-primary-subtle text-primary rounded-pill px-3 py-2">
+
+                                            <span class="fw-semibold small text-nowrap">
+                                                <i class="bi bi-building me-1"></i>
+                                                {{ j.name }}
+                                            </span>
+                                            
+                                            {% if user.role == "COMPANY_ADMIN" %}
+                                            <a href="{% url 'update_department' j.id %}"
+                                               class="btn btn-sm btn-outline-primary rounded-circle p-1"
+                                               title="Update Department">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+
+                                            <a href="{% url 'delete_department' j.id %}"
+                                               class="btn btn-sm btn-outline-danger rounded-circle p-1"
+                                               title="Delete Department">
+                                                <i class="bi bi-trash"></i>
+                                            </a>
+                                            {% endif %}
+
+                                        </div>
+
+                                        {% endif %}
+                                    {% endfor %}
+
+                                </div>
+                            </td>
+
+                            <!-- Organization Actions -->
+                            {% if user.role == "SUPER_ADMIN" %}
+                            <td>
+                                <div class="d-flex flex-column gap-2">
+
+                                    <a href="{% url 'update_company' i.id %}"
+                                       class="btn btn-sm btn-outline-primary text-nowrap">
+                                        <i class="bi bi-pencil-square me-1"></i>
+                                        Update
+                                    </a>
+
+                                    <button type="button"
+                                        class="btn btn-sm btn-outline-primary text-nowrap"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmModal{{ i.id }}">
+
+                                        {% if i.is_active %}
+                                           <i class="bi bi-pause-circle me-1"></i>Deactivate
+                                        {% else %}
+                                            <i class="bi bi-play-circle me-1"></i>Activate
+                                        {% endif %}
+                                    </button>
+                                </div>
+                            </td>
+                            {% endif %}
+
+                            <!-- Support Management -->
+                            <td>
+                                <div class="d-flex flex-column gap-2">
+
+                                    <a href="{% url 'view_ticket_categories' i.id %}"
+                                       class="btn btn-sm btn-outline-info text-nowrap">
+                                        <i class="bi bi-tags me-1"></i>
+                                        Ticket Categories
+                                    </a>
+
+                                    <a href="{% url 'view_assigned_tickets' %}"
+                                       class="btn btn-sm btn-outline-success text-nowrap">
+                                        <i class="bi bi-ticket-detailed me-1"></i>
+                                        Assigned Tickets
+                                    </a>
+
+                                    <a href="{% url 'add_view_teams' i.id %}"
+                                       class="btn btn-sm btn-outline-primary text-nowrap">
+                                        <i class="bi bi-people-fill me-1"></i>
+                                        View Teams
+                                    </a>
+
+                                </div>
+                            </td>
+                        </tr>
+
+
+
+
+                         <!-- Confirmation Modal -->
+                        <div class="modal fade" id="confirmModal{{ i.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">Confirm Status Change</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+
+                                    <div class="modal-body">
+                                        <p>
+                                            Are you sure you want to
+                                            <strong>
+                                                {% if i.is_active %}
+                                                    Deactivate
+                                                {% else %}
+                                                    Activate
+                                                {% endif %}
+                                            </strong>
+                                            <strong>{{ i.name|upper }}</strong>?
+                                        </p>
+
+                                    </div>
+
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary"
+                                                data-bs-dismiss="modal">
+                                            Cancel
+                                        </button>
+
+                                        <form method="POST" action="{% url 'delete_company' i.id %}">
+                                            {% csrf_token %}
+
+                                            <button type="submit" class="btn btn-primary">
+                                                Yes, Continue
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        {% endfor %}
+
+                        {% if not company %}
+                        <tr>
+                            <td colspan="9" class="py-5 text-center">
+                                <i class="bi bi-buildings display-5 text-secondary"></i>
+                                <h6 class="fw-bold mt-3">No Organizations Found</h6>
+                                <p class="text-secondary small mb-0">
+                                    No organizations are currently available.
+                                </p>
+                            </td>
+                        </tr>
+                        {% endif %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+{% endblock content %}

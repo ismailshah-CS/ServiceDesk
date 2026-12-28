@@ -1,0 +1,228 @@
+
+/* =================================
+   SERVICEDESK PREMIUM DASHBOARD
+================================= */
+
+body {
+    background: #080e1e !important;
+    color: #f8fafc;
+}
+
+.dashboard-container {
+    min-height: 100vh;
+}
+
+/* Welcome Section */
+
+.dashboard-welcome {
+    background: linear-gradient(120deg, #151f3b, #101a32);
+    border: 1px solid #293654;
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.18);
+}
+
+.dashboard-label {
+    display: inline-block;
+    background: rgba(99, 102, 241, 0.15);
+    color: #a5b4fc;
+    border: 1px solid rgba(129, 140, 248, 0.25);
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.dashboard-welcome h2 {
+    color: #ffffff !important;
+    font-size: 28px;
+    font-weight: 700;
+}
+
+.dashboard-welcome p {
+    color: #a5b4c9 !important;
+    font-size: 14px;
+}
+
+.welcome-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    border-top: 1px solid #293654;
+    margin-top: 25px;
+    padding-top: 18px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+/* Action Buttons */
+
+.dashboard-actions {
+    align-items: center;
+}
+
+.btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 17px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+}
+
+.btn-action:hover {
+    transform: translateY(-3px);
+}
+
+.btn-user {
+    color: #c4b5fd;
+    background: #29234b;
+    border: 1px solid #51428a;
+}
+
+.btn-user:hover {
+    color: white;
+    background: #51428a;
+}
+
+.btn-create {
+    color: white;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    box-shadow: 0 5px 18px rgba(99, 102, 241, 0.25);
+}
+
+.btn-create:hover {
+    color: white;
+    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.4);
+}
+
+.btn-view {
+    color: #6ee7b7;
+    background: #12352f;
+    border: 1px solid #21604d;
+}
+
+.btn-view:hover {
+    color: white;
+    background: #17634e;
+}
+
+/* Section Headings */
+
+.dashboard-container h5 {
+    color: #f8fafc !important;
+    font-weight: 700;
+}
+
+.dashboard-container .text-muted {
+    color: #94a3b8 !important;
+}
+
+/* Statistics Cards */
+
+.dashboard-card {
+    background: linear-gradient(145deg, #17223c, #111a30) !important;
+    border: 1px solid #293653 !important;
+    border-radius: 16px !important;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-5px);
+    border-color: #5966a0 !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25) !important;
+}
+
+.dashboard-card .card-body {
+    padding: 25px;
+}
+
+/* Card Labels */
+
+.dashboard-card .card-label {
+    color: #9aaac2 !important;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+/* Statistics Numbers */
+
+.dashboard-card h2 {
+    color: #ffffff !important;
+    font-size: 34px;
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+/* Icon Boxes */
+
+.icon-box {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 13px;
+    font-size: 22px;
+}
+
+/* Status Labels */
+
+.status-text {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-text i {
+    font-size: 7px;
+    margin-right: 5px;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+
+    .dashboard-welcome {
+        padding: 22px;
+    }
+
+    .dashboard-welcome h2 {
+        font-size: 23px;
+    }
+
+    .dashboard-actions {
+        width: 100%;
+    }
+
+    .welcome-footer {
+        gap: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .dashboard-actions {
+        display: grid !important;
+        grid-template-columns: 1fr;
+    }
+
+    .btn-action {
+        width: 100%;
+    }
+
+    .dashboard-card .card-body {
+        padding: 19px;
+    }
+
+    .dashboard-card h2 {
+        font-size: 29px;
+    }
+}
