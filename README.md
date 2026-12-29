@@ -1,111 +1,104 @@
-# ServiceDesk – IT Service Management System
+# ServiceDesk — IT Service Management System
 
-A Django-based IT Service Management (ITSM) platform designed to help organizations manage support tickets, technical issues, service requests, and customer communication through a centralized system.
+ServiceDesk is a multi-organization IT service management platform that keeps internal support requests, team routing, escalations, and reporting organized in one calm workspace.
 
 ## Project Overview
 
-ServiceDesk provides an organized platform where customers can raise support tickets, managers can assign tickets to teams and agents, and support agents can track and resolve customer issues.
+In most offices, IT and operations requests get lost across emails and chat threads. ServiceDesk gives every company its own isolated workspace where:
 
-The application uses role-based access control to provide different functionalities according to user responsibilities.
+- **Customers (Requesters)** raise tickets with categories, priorities, and screenshots or PDFs, then follow progress and escalate urgent blockers.
+- **Company Admins and Managers** structure departments, support teams, and categories, route incoming tickets to the right specialists, monitor escalations, and export analytics reports.
+- **Support Agents (Employees)** work their assigned queue, review attachments, post status updates, and resolve tickets while keeping managers and requesters automatically notified.
 
-## Key Features
+## Key Capabilities
 
-- **Role-Based Access Control:** Separate access for Super Admin, Company Admin, Manager, Agent, and Customer.
-- **Organization Management:** Manage organizations and their departments.
-- **Department & Team Management:** Create departments, teams, and manage team members.
-- **Ticket Management:** Create, view, update, and manage support tickets.
-- **Ticket Assignment:** Assign tickets to departments, teams, and support agents.
-- **Priority Management:** Manage ticket priorities.
-- **Status Tracking:** Track tickets through different stages of resolution.
-- **Ticket Comments:** Maintain communication and updates on tickets.
-- **File Attachments:** Upload and manage ticket-related attachments with extension/size validation and authorized downloads.
-- **Real-Time Ticket Notifications:** Live topbar notification center, unread badge, toast alerts, desktop OS notifications, and read-state tracking on ticket creation, assignment, updates, and escalation.
-- **Email Notifications:** Automated SMTP/console email dispatch on ticket creation, assignment, status/comment updates, and escalation.
-- **Ticket Escalation Management:** Level 1 (Manager Review) & Level 2 (Urgent Executive) escalation workflows with automatic priority bump, audit comments, and instant alerts.
-- **Advanced Analytics & Reporting:** Role-scoped analytics dashboard (`/analytics/`) with time-window filters, priority/category/department breakdowns, agent workload metrics, and formula-safe CSV export.
-- **Improved Dashboard Insights:** Resolution rate, active backlog, escalated ticket tracking, and priority progress bars directly on the workspace dashboard.
+- **Multi-Organization Isolation & Role Permissions:** Separate scoped access for Super Admins, Company Admins, Managers, Support Agents, and Customers.
+- **Department → Team → Agent Routing:** Assign tickets through structured organizational teams with real-time department and agent lookups.
+- **Ticket Escalation Management:** Escalate unresolved tickets to Level 1 (Manager Review) or Level 2 (Urgent Executive), automatically raising ticket priority, logging an audit note, and alerting leadership.
+- **Real-Time & Email Notifications:** Live topbar notification feed, unread counter, toast alerts, desktop OS alerts (plus optional background tray notifier), and SMTP/console email notifications on creation, assignment, updates, and escalation.
+- **Dashboard Insights & Analytics Reporting:** Live resolution rates, active backlog, priority/category/department breakdowns, agent workload metrics (`/analytics/`), and formula-safe CSV exports (`/analytics/export/`).
+- **Protected File Attachments:** Upload PNG, JPG, JPEG, or PDF files (size- and extension-checked) with authorized inline preview and download controls.
 
-## User Roles
+## User Roles & Access Matrix
 
 | Role | Responsibilities | Accessible Pages & Actions |
 |---|---|---|
-| Super Admin | Manage the overall platform and organizations | Organizations (`/organization/home`, add/update/toggle), Create Company Admin, All Tickets |
-| Company Admin | Manage organization structure, users, and support ops | Dashboard, Organizations, Departments, Teams & Members, Categories, Add Users, Support Tickets, Assign Agent |
-| Manager | Coordinate teams, categories, users, and triage | Dashboard, Organization View, Teams & Members, Categories, Add Users, Support Tickets, Assign Agent |
-| Support Agent (Employee) | Work assigned tickets and post status updates | Dashboard, Assigned Tickets, Ticket Details, Post Comment & Status Update, Escalate, Create Ticket, Categories |
-| Customer | Raise support requests and track resolution | Dashboard, My Tickets, Create Ticket & Attachments, Own Ticket Details, Escalate, Activity Updates |
+| Super Admin | Manage the platform and onboard organizations | Organizations (`/organization/home`, create/edit/toggle), Create Company Admin, All Tickets, Analytics & CSV |
+| Company Admin | Run organization structure, users, and support ops | Dashboard & Insights, Organizations, Departments, Teams & Members, Categories, Add Users, Support Tickets, Assign Agent, Escalate, Analytics & CSV |
+| Manager | Coordinate teams, categories, triage, and reports | Dashboard & Insights, Organization View, Teams & Members, Categories, Add Users, Support Tickets, Assign Agent, Escalate, Analytics & CSV |
+| Support Agent (Employee) | Investigate assigned tickets and deliver fixes | Dashboard & Insights, Assigned Tickets, Ticket Details, Post Comment & Status Update, Escalate, Create Ticket, Categories |
+| Customer | Submit support requests and track resolution | Dashboard & Insights, My Tickets, Create Ticket & Attachments, Own Ticket Details, Escalate, Activity Updates |
 
 ## Screenshots
 
-| Landing Page | Sign In (English Green Particles) |
-|---|---|
-| ![Landing Page](docs/screenshots/landing.png) | ![Sign In](docs/screenshots/login.png) |
-
-| Admin Support Queue | Agent Ticket Update | Customer Portal |
+| Landing Hero | Core Capabilities (Bento Grid) | Sign In (English Green Particles) |
 |---|---|---|
-| ![Admin Support Queue](docs/screenshots/admin-queue.png) | ![Agent Ticket Update](docs/screenshots/agent-update.png) | ![Customer Dashboard](docs/screenshots/customer-dashboard.png) |
+| ![Landing Hero](docs/screenshots/landing.png) | ![Core Capabilities](docs/screenshots/landing-capabilities.png) | ![Sign In](docs/screenshots/login.png) |
 
-## User Flow
+| Admin Dashboard & Insights | Support Queue | Analytics & Reporting |
+|---|---|---|
+| ![Admin Dashboard](docs/screenshots/admin-dashboard.png) | ![Admin Support Queue](docs/screenshots/admin-queue.png) | ![Analytics & Reporting](docs/screenshots/analytics.png) |
 
-End-to-end role-based workflow across onboarding, ticket creation, triage/assignment, and resolution:
+| Ticket Escalation | Agent Ticket Update | Customer Portal |
+|---|---|---|
+| ![Ticket Escalation](docs/screenshots/escalate-ticket.png) | ![Agent Ticket Update](docs/screenshots/agent-update.png) | ![Customer Dashboard](docs/screenshots/customer-dashboard.png) |
+
+## Workflow & Ticket Lifecycle
+
+### Step-by-Step Support Flow
+
+1. **Onboarding & Organization Setup:** A Super Admin registers an organization and creates its Company Admin. The Company Admin creates departments, ticket categories, support teams, managers, agents, and customers.
+2. **Raising a Ticket:** Customers or staff log an issue with category, priority, description, and optional file attachments. Company Admins and Managers immediately receive an in-app and email alert.
+3. **Triage & Team Assignment:** A Company Admin or Manager opens the ticket, chooses the responsible department, team, and agent, and assigns it (`OPEN` → `ASSIGNED`), notifying both the agent and requester.
+4. **Investigation, Updates & Escalation:** The assigned agent updates progress (`IN_PROGRESS` / `PENDING`) with comments. If an issue risks an SLA breach, authorized users can escalate it (`Level 1` / `Level 2`), upgrading priority and alerting managers immediately.
+5. **Resolution & Reporting:** Once resolved or closed (`RESOLVED` / `CLOSED`), dashboard metrics update automatically and managers can filter trends or export CSV reports from `/analytics/`.
+
+### Visual Flow Diagram
 
 ```mermaid
 flowchart TD
-    classDef allUsers fill:#4f46e5,stroke:#312e81,color:#ffffff,rx:16,ry:16
-    classDef adminMgr fill:#0f172a,stroke:#334155,color:#ffffff,rx:16,ry:16
-    classDef agentRole fill:#059669,stroke:#064e3b,color:#ffffff,rx:16,ry:16
-    classDef customerRole fill:#ea580c,stroke:#9a3412,color:#ffffff,rx:16,ry:16
+    classDef allUsers fill:#1b4332,stroke:#102820,color:#ffffff,rx:12,ry:12
+    classDef adminMgr fill:#0f172a,stroke:#334155,color:#ffffff,rx:12,ry:12
+    classDef agentRole fill:#2d6a4f,stroke:#1b4332,color:#ffffff,rx:12,ry:12
+    classDef customerRole fill:#b45309,stroke:#78350f,color:#ffffff,rx:12,ry:12
+    classDef alertNode fill:#991b1b,stroke:#7f1d1d,color:#ffffff,rx:12,ry:12
 
-    subgraph Legend["Role Legend"]
-        direction LR
-        L_ALL["All Authenticated Users"]:::allUsers
-        L_ADMIN["Admin / Manager"]:::adminMgr
-        L_AGENT["Support Agent"]:::agentRole
-        L_CUST["Customer"]:::customerRole
-    end
-
-    Start(["Landing Page"]):::allUsers --> AuthCheck{"Signed in?"}
+    Start(["Landing Page (/)"]):::allUsers --> AuthCheck{"Signed in?"}
     AuthCheck -- "No" --> Login["Sign In (/accounts/)"]:::allUsers
     Login --> AuthValid{"Valid credentials?"}
-    AuthValid -- "No" --> LoginErr["Show Login Error"]:::allUsers --> Login
-    AuthValid -- "Yes" --> Dash["Role-Based Dashboard (/dashboard)"]:::allUsers
+    AuthValid -- "No" --> LoginErr["Show Error / Rate Limit"]:::alertNode --> Login
+    AuthValid -- "Yes" --> Dash["Role Dashboard & Insights (/dashboard)"]:::allUsers
     AuthCheck -- "Yes" --> Dash
 
     Dash --> RoleBranch{"User Role?"}
 
-    %% Super Admin / Company Admin / Manager Administration
-    RoleBranch -- "Super Admin" --> OrgMgmt["Manage Organizations (/organization/home)"]:::adminMgr
-    OrgMgmt --> CreateOrg["Add / Update / Toggle Organization"]:::adminMgr
+    RoleBranch -- "Super Admin" --> OrgMgmt["Organizations (/organization/home)"]:::adminMgr
     OrgMgmt --> AddCoAdmin["Create Company Admin (/accounts/sign_up)"]:::adminMgr
 
-    RoleBranch -- "Company Admin / Manager" --> TeamMgmt["Manage Departments, Teams & Members"]:::adminMgr
-    TeamMgmt --> CatMgmt["Manage Ticket Categories"]:::adminMgr
-    TeamMgmt --> AddUsers["Add Managers, Agents & Customers"]:::adminMgr
+    RoleBranch -- "Admin / Manager" --> TeamMgmt["Departments, Teams, Categories & Users"]:::adminMgr
+    RoleBranch -- "Admin / Manager" --> Analytics["Analytics & CSV Export (/analytics/)"]:::adminMgr
 
-    %% Ticket Creation Flow
-    RoleBranch -- "Customer / Staff" --> RaiseCheck{"Need to raise a ticket?"}
-    RaiseCheck -- "Yes" --> CreateTkt["Create Ticket + Attachments (/tickets/create_tickets)"]:::customerRole
-    CreateTkt --> TktOpen["Ticket Created (Status: OPEN)"]:::allUsers
+    RoleBranch -- "Customer / Staff" --> CreateTkt["Create Ticket + Files (/tickets/create_tickets)"]:::customerRole
+    CreateTkt --> TktOpen["Ticket OPEN + Email & Live Alert"]:::allUsers
 
-    %% Ticket Queue & Triage Flow
-    RaiseCheck -- "No" --> Queue["Filterable Ticket Queue (/tickets/view_assigned_tickets)"]:::allUsers
-    TktOpen --> Queue
-    Queue --> SearchFilter["Filter by Status Pills or Search Query"]:::allUsers
-    SearchFilter --> ViewDetail["Ticket Detail & Attachments (/tickets/view_ticket/id)"]:::allUsers
+    TktOpen --> Queue["Filterable Ticket Queue (/tickets/view_assigned_tickets)"]:::allUsers
+    Dash --> Queue
+    Queue --> ViewDetail["Ticket Details & Activity (/tickets/view_ticket/id)"]:::allUsers
 
-    ViewDetail --> AssignCheck{"Admin/Manager needs to assign?"}
-    AssignCheck -- "Yes" --> AssignForm["Assign Ticket (/tickets/assign_to_agents/id)"]:::adminMgr
-    AssignForm --> AjaxDept["Select Department -> AJAX Load Teams"]:::adminMgr
-    AjaxDept --> AjaxTeam["Select Team -> AJAX Load Agents"]:::adminMgr
-    AjaxTeam --> TktAssigned["Ticket Assigned (Status: ASSIGNED)"]:::adminMgr
+    ViewDetail --> EscalateCheck{"Blocked / SLA Risk?"}
+    EscalateCheck -- "Yes" --> Escalate["Escalate L1 / L2 (/tickets/escalate_ticket/id)"]:::alertNode
+    Escalate --> NotifyEsc["Upgrade Priority + Notify Leadership"]:::alertNode --> ViewDetail
 
-    %% Agent Resolution Flow
+    ViewDetail --> AssignCheck{"Admin / Manager Assigns?"}
+    AssignCheck -- "Yes" --> AssignForm["Dept -> Team -> Agent (/tickets/assign_to_agents/id)"]:::adminMgr
+    AssignForm --> TktAssigned["Ticket ASSIGNED + Notify Agent & Customer"]:::adminMgr
+
     TktAssigned --> AgentWork["Agent Opens Ticket Queue"]:::agentRole
-    AssignCheck -- "Agent Update" --> AgentWork
-    AgentWork --> AddComment["Add Comment & Update Status (/tickets/ticket_comment/id)"]:::agentRole
+    ViewDetail -- "Assigned Agent" --> AgentWork
+    AgentWork --> AddComment["Post Comment & Status (/tickets/ticket_comment/id)"]:::agentRole
     AddComment --> StatusChoice{"Next Status?"}
     StatusChoice -- "IN_PROGRESS / PENDING" --> AgentWork
-    StatusChoice -- "RESOLVED / CLOSED" --> Done(["Ticket Completed"]):::agentRole
+    StatusChoice -- "RESOLVED / CLOSED" --> Done(["Ticket Completed & Metrics Updated"]):::allUsers
 ```
 
 ## Technology Stack
