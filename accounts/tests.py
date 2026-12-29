@@ -1,3 +1,72 @@
 from django.test import TestCase
+from django.urls import reverse
 
-# Create your tests here.
+from accounts.models import User
+from organization.models import Company, Department
+
+
+class AccountsViewsTestCase(TestCase):
+    def setUp(self):
+        self.company_a = Company.objects.create(
+            name="Alpha Corp",
+            email="alpha@gmail.com",
+            phone="9876543210",
+            address="Mumbai",
+        )
+        self.company_b = Company.objects.create(
+            name="Beta Corp",
+            email="beta@gmail.com",
+            phone="9876543211",
+            address="Pune",
+        )
+        self.dept_a = Department.objects.create(company=self.company_a, name="Support")
+        self.admin_a = User.objects.create_user(
+            email="admina@gmail.com",
+            password="Password123",
+            first_name="Admin",
+            last_name="Alpha",
+            phone="9111111111",
+            company=self.company_a,
+            role=User.Role.COMPANY_ADMIN,
+        )
+        self.customer_a = User.objects.create_user(
+            email="customera@gmail.com",
+            password="Password123",
+            first_name="Cust",
+            last_name="Alpha",
+            phone="9111111115",
+            company=self.company_a,
+            role=User.Role.CUSTOMER,
+        )
+
+    def test_login_page_renders_without_seeded_system_master(self):
+        res = self.client.get(reverse("login"))
+        self.assertEqual(res.status_code, 200)
+
+    def test_user_str_returns_email(self):
+        self.assertEqual(str(self.admin_a), "admina@gmail.com")
+
+    def test_sign_up_blocks_unauthorized_roles_with_403(self):
+        self.client.force_login(self.customer_a)
+        res = self.client.get(reverse("sign_up"))
+        self.assertEqual(res.status_code, 403)
+
+    def test_company_admin_signup_scopes_user_to_own_company(self):
+        self.client.force_login(self.admin_a)
+        res = self.client.post(
+            reverse("sign_up"),
+            {
+                "f_name": "new",
+                "l_name": "agent",
+                "phone": "9222222222",
+                "email": "newagent@gmail.com",
+                "password": "Password123",
+                "company": str(self.company_b.id),
+                "department": str(self.dept_a.id),
+                "role": User.Role.AGENT,
+            },
+        )
+        self.assertEqual(res.status_code, 302)
+        created = User.objects.get(email="newagent@gmail.com")
+        self.assertEqual(created.company, self.company_a)
+        self.assertEqual(created.role, User.Role.AGENT)

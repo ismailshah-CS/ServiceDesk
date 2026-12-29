@@ -1,3 +1,186 @@
-from django.test import TestCase
+import tempfile
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+from django.urls import reverse
 
-# Create your tests here.
+from accounts.models import User
+from organization.models import Company, Department, Team, TeamMembership
+from tickets.models import Ticket, TicketAttachment, TicketCategory, TicketComment
+
+
+class TicketViewsTestCase(TestCase):
+    def setUp(self):
+        self.company_a = Company.objects.create(
+            name="Alpha Corp",
+            email="alpha@gmail.com",
+            phone="9876543210",
+            address="Mumbai",
+        )
+        self.company_b = Company.objects.create(
+            name="Beta Corp",
+            email="beta@gmail.com",
+            phone="9876543211",
+            address="Pune",
+        )
+
+        self.dept_a = Department.objects.create(company=self.company_a, name="IT Support")
+        self.dept_b = Department.objects.create(company=self.company_b, name="IT Ops")
+
+        self.team_a = Team.objects.create(department_id=self.dept_a, name="Tier 1")
+        self.team_b = Team.objects.create(department_id=self.dept_b, name="Tier 2")
+
+        self.admin_a = User.objects.create_user(
+            email="admina@gmail.com",
+            password="Password123",
+            first_name="Admin",
+            last_name="Alpha",
+            phone="9111111111",
+            company=self.company_a,
+            role=User.Role.COMPANY_ADMIN,
+        )
+        self.manager_a = User.objects.create_user(
+            email="managera@gmail.com",
+            password="Password123",
+            first_name="Manager",
+            last_name="Alpha",
+            phone="9111111112",
+            company=self.company_a,
+            department=self.dept_a,
+            role=User.Role.MANAGER,
+        )
+        self.agent_a = User.objects.create_user(
+            email="agenta@gmail.com",
+            password="Password123",
+            first_name="Agent",
+            last_name="Alpha",
+            phone="9111111113",
+            company=self.company_a,
+            department=self.dept_a,
+            role=User.Role.AGENT,
+        )
+        self.other_agent_a = User.objects.create_user(
+            email="agent2a@gmail.com",
+            password="Password123",
+            first_name="Other",
+            last_name="Agent",
+            phone="9111111114",
+            company=self.company_a,
+            department=self.dept_a,
+            role=User.Role.AGENT,
+        )
+        self.customer_a = User.objects.create_user(
+            email="customera@gmail.com",
+            password="Password123",
+            first_name="Cust",
+            last_name="Alpha",
+            phone="9111111115",
+            company=self.company_a,
+            role=User.Role.CUSTOMER,
+        )
+        self.customer_b = User.objects.create_user(
+            email="customerb@gmail.com",
+            password="Password123",
+            first_name="Cust",
+            last_name="Beta",
+            phone="9111111116",
+            company=self.company_b,
+            role=User.Role.CUSTOMER,
+        )
+
+        TeamMembership.objects.create(team=self.team_a, user=self.agent_a, designation="Support Engineer")
+
+        self.cat_a = TicketCategory.objects.create(name="Network", company_id=self.company_a)
+        self.ticket_a = Ticket.objects.create(
+            ticket_number="TKT-Alpha Corp-1",
+            company_id=self.company_a,
+            customer_id=self.customer_a,
+            department_id=self.dept_a,
+            category_id=self.cat_a,
+            assigned_team_id=self.team_a,
+            assigned_agent_id=self.agent_a,
+            subject="VPN disconnected",
+            description="Cannot connect to VPN",
+            priority=Ticket.Priority.HIGH,
+        )
+
+    def test_ajax_department_teams_and_team_agents_return_expected_json(self):
+        self.client.force_login(self.manager_a)
+
+        res_teams = self.client.get(reverse("get_department_teams"), {"department_id": self.dept_a.id})
+        self.assertEqual(res_teams.status_code, 200)
+        self.assertEqual(res_teams.json()["teams"], [{"id": self.team_a.id, "name": "Tier 1"}])
+
+        res_agents = self.client.get(
+            reverse("get_team_agents"),
+            {"department_id": self.dept_a.id, "team_id": self.team_a.id},
+        )
+        self.assertEqual(res_agents.status_code, 200)
+        self.assertEqual(
+            res_agents.json()["agents"],
+            [{"user_id__id": self.agent_a.id, "user_id__first_name": "Agent", "user_id__last_name": "Alpha"}],
+        )
+
+    def test_ajax_endpoints_block_cross_company_and_unauthorized_roles(self):
+        self.client.force_login(self.manager_a)
+        cross_teams = self.client.get(reverse("get_department_teams"), {"department_id": self.dept_b.id})
+        self.assertEqual(cross_teams.status_code, 200)
+        self.assertEqual(cross_teams.json()["teams"], [])
+
+        self.client.force_login(self.customer_a)
+        forbidden = self.client.get(reverse("get_department_teams"), {"department_id": self.dept_a.id})
+        self.assertEqual(forbidden.status_code, 403)
+
+    def test_ticket_view_enforces_object_and_company_permissions(self):
+        self.client.force_login(self.customer_a)
+        self.assertEqual(self.client.get(reverse("view_ticket", args=[self.ticket_a.id])).status_code, 200)
+
+        self.client.force_login(self.customer_b)
+        self.assertEqual(self.client.get(reverse("view_ticket", args=[self.ticket_a.id])).status_code, 403)
+
+        self.client.force_login(self.other_agent_a)
+        self.assertEqual(self.client.get(reverse("view_ticket", args=[self.ticket_a.id])).status_code, 403)
+
+        self.client.force_login(self.agent_a)
+        self.assertEqual(self.client.get(reverse("view_ticket", args=[self.ticket_a.id])).status_code, 200)
+
+    def test_create_ticket_accepts_uppercase_extension_and_saves_attachment(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with override_settings(MEDIA_ROOT=tmpdir):
+                self.client.force_login(self.manager_a)
+                upload = SimpleUploadedFile("SCREENSHOT.PNG", b"png-bytes", content_type="image/png")
+                res = self.client.post(
+                    reverse("create_tickets"),
+                    {
+                        "customer": str(self.customer_a.id),
+                        "category": str(self.cat_a.id),
+                        "subject": "Printer offline",
+                        "description": "Office printer unresponsive",
+                        "priority": Ticket.Priority.MEDIUM,
+                        "filename": "printer",
+                        "file": upload,
+                    },
+                )
+                self.assertEqual(res.status_code, 302)
+                created = Ticket.objects.get(subject="Printer offline")
+                attachment = TicketAttachment.objects.get(ticket=created)
+                self.assertEqual(attachment.uploaded_by, self.manager_a)
+
+                self.client.force_login(self.customer_b)
+                self.assertEqual(
+                    self.client.get(reverse("download_attachment", args=[attachment.id])).status_code,
+                    403,
+                )
+
+    def test_ticket_comment_only_allows_assigned_agent(self):
+        url = reverse("ticket_comment", args=[self.ticket_a.id])
+
+        self.client.force_login(self.other_agent_a)
+        res_forbidden = self.client.post(url, {"status": Ticket.Status.IN_PROGRESS, "comment": "Unauthorized"})
+        self.assertEqual(res_forbidden.status_code, 403)
+
+        self.client.force_login(self.agent_a)
+        res_ok = self.client.post(url, {"status": Ticket.Status.IN_PROGRESS, "comment": "Investigating VPN"})
+        self.assertEqual(res_ok.status_code, 302)
+        self.ticket_a.refresh_from_db()
+        self.assertEqual(self.ticket_a.status, Ticket.Status.IN_PROGRESS)
+        self.assertEqual(TicketComment.objects.filter(ticket=self.ticket_a, user=self.agent_a).count(), 1)

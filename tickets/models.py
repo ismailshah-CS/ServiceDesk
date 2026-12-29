@@ -64,7 +64,7 @@ class Ticket(models.Model):
 
 class TicketAttachment(models.Model):
     ticket = models.ForeignKey(Ticket,on_delete=models.PROTECT,related_name="tkt_attachment")
-    uploaded_by = models.ForeignKey(User,on_delete=models.ForeignKey,related_name="tkt_user")
+    uploaded_by = models.ForeignKey(User,on_delete=models.PROTECT,related_name="tkt_user")
     file = models.FileField(upload_to="tickets/")
     filename = models.CharField(max_length=150)
     file_size = models.PositiveBigIntegerField(null=True,blank=True)
@@ -80,7 +80,7 @@ class TicketComment(models.Model):
         INTERNAL = "INTERNAL","Internal"
 
     ticket = models.ForeignKey(Ticket,on_delete=models.PROTECT,related_name="tkt_comment")
-    user = models.ForeignKey(User,on_delete=models.ForeignKey,related_name="user_comment")
+    user = models.ForeignKey(User,on_delete=models.PROTECT,related_name="user_comment")
     comment = models.TextField()
     visibility = models.CharField(max_length=20,choices=Visibility.choices,default=Visibility.PUBLIC)
     created_at = models.DateTimeField(auto_now_add=True)
