@@ -13,6 +13,9 @@ def _strip(value):
 
 
 def login(request):
+    if request.user.is_authenticated:
+        return redirect("dashboard")
+
     if request.method == "POST":
         email = _strip(request.POST.get("email")).lower()
         password = _strip(request.POST.get("password"))
