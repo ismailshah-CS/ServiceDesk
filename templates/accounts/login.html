@@ -4,35 +4,80 @@
 {% block title %}Sign In | ServiceDesk{% endblock %}
 
 {% block unauth_content %}
-<div class="py-4 py-lg-5">
-    <div class="card sd-auth-card border-0">
-        <div class="row g-0">
-            <!-- Left Clean English Green Brand Panel -->
-            <div class="col-12 col-lg-5 sd-auth-visual d-none d-lg-flex">
-                <div class="d-flex align-items-center gap-2">
-                    <span class="bg-white rounded-2 p-1 d-inline-flex">
-                        <img src="{% static 'img/Servicedesk.png' %}"
-                             alt="ServiceDesk"
-                             style="width: 24px; height: 24px; object-fit: contain;">
+<div class="py-2 py-lg-4">
+    <div class="card sd-auth-split border-0">
+        <div class="row g-0 align-items-stretch">
+            <!-- Left English Green Particle Showcase -->
+            <div class="col-12 col-lg-6 sd-auth-particle-panel d-none d-lg-flex">
+                <canvas class="sd-particle-canvas" aria-hidden="true"></canvas>
+
+                <div class="sd-auth-showcase-brand d-flex align-items-center gap-2">
+                    <img src="{% static 'img/Servicedesk.png' %}"
+                         alt="ServiceDesk"
+                         style="width: 26px; height: 26px; object-fit: contain;">
+                    <span class="fw-bold" style="color: #102820; font-size: 0.95rem; letter-spacing: 0.02em;">
+                        SERVICEDESK
                     </span>
-                    <span class="fw-bold text-white">ServiceDesk</span>
                 </div>
 
-                <div>
-                    <h4 class="fw-bold text-white mb-2">
-                        IT Support, Organized.
-                    </h4>
-                    <p class="small mb-0" style="color: #b7cbc1;">
-                        Track service requests, route tickets to teams, and resolve issues across your organization.
-                    </p>
+                <div class="sd-auth-nodes">
+                    <div class="sd-node-badge">
+                        <span class="sd-node-chip" aria-hidden="true"><i class="bi bi-ticket-perforated"></i></span>
+                        <span class="sd-node-tick" aria-hidden="true"></span>
+                    </div>
+
+                    <div class="sd-preview-widget">
+                        <div class="sd-preview-tabs" role="tablist" aria-label="Workspace preview modes">
+                            <button type="button"
+                                    class="sd-preview-tab active"
+                                    role="tab"
+                                    aria-selected="true"
+                                    data-copy="Route employee requests directly to specialized IT teams with live SLA tracking, audit-safe permissions, and instant desktop alerts."
+                                    data-chips="Ticket Queue|Auto Dispatch|SLA Alerts|Audit Log">
+                                <i class="bi bi-kanban"></i>
+                                Ticket Triage
+                            </button>
+                            <button type="button"
+                                    class="sd-preview-tab"
+                                    role="tab"
+                                    aria-selected="false"
+                                    data-copy="Organize departments, agent groups, and priority categories inside one unified workspace tailored for operations teams."
+                                    data-chips="Departments|Team Routing|Asset Tags|Live Updates">
+                                <i class="bi bi-diagram-3"></i>
+                                Team Dispatch
+                            </button>
+                        </div>
+
+                        <p class="sd-preview-copy" data-preview-copy>
+                            Route employee requests directly to specialized IT teams with live SLA tracking, audit-safe permissions, and instant desktop alerts.
+                        </p>
+
+                        <div class="sd-preview-chips" data-preview-chips>
+                            <span class="sd-preview-chip active">Ticket Queue</span>
+                            <span class="sd-preview-chip">Auto Dispatch</span>
+                            <span class="sd-preview-chip">SLA Alerts</span>
+                            <span class="sd-preview-chip">Audit Log</span>
+                        </div>
+                    </div>
+
+                    <div class="sd-node-badge sd-node-badge--bottom">
+                        <span class="sd-node-tick" aria-hidden="true"></span>
+                        <span class="sd-node-chip" aria-hidden="true">SD</span>
+                    </div>
+                </div>
+
+                <div class="sd-auth-showcase-copy">
+                    <h2 class="mb-0">
+                        One Click Away from<br>Calm IT Operations
+                    </h2>
                 </div>
             </div>
 
             <!-- Right Sign-In Form -->
-            <div class="col-12 col-lg-7 bg-white">
-                <div class="p-4 p-md-5 d-flex flex-column justify-content-center h-100">
+            <div class="col-12 col-lg-6 sd-auth-form-panel">
+                <div class="sd-auth-form-inner">
                     {% if error %}
-                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <div class="alert alert-danger alert-dismissible fade show small py-2 mb-3" role="alert">
                             {{ error }}
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
@@ -40,7 +85,7 @@
 
                     {% if messages %}
                         {% for message in messages %}
-                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show small py-2 mb-3" role="alert">
                                 {{ message }}
                                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                             </div>
@@ -48,42 +93,67 @@
                     {% endif %}
 
                     <div class="mb-4">
-                        <h4 class="fw-bold text-dark mb-1">Sign in</h4>
-                        <p class="text-secondary small mb-0">Enter your work email and password to continue</p>
+                        <h3 class="fw-bold text-dark mb-1" style="font-size: 1.55rem;">Sign in</h3>
+                        <p class="text-secondary small mb-0">You are a few moments away from your support workspace.</p>
                     </div>
 
                     <form method="post">
                         {% csrf_token %}
 
                         <div class="mb-3">
-                            <label for="email" class="form-label fw-semibold text-dark small">Email</label>
+                            <label for="email" class="form-label fw-semibold text-dark small mb-1">Email</label>
                             <input type="email"
-                                   class="form-control"
+                                   class="form-control sd-auth-input"
                                    id="email"
                                    name="email"
-                                   placeholder="name@company.com"
+                                   autocomplete="username"
+                                   spellcheck="false"
+                                   enterkeyhint="next"
+                                   placeholder="Enter your work email"
                                    required>
                         </div>
 
                         <div class="mb-4">
-                            <label for="password" class="form-label fw-semibold text-dark small">Password</label>
-                            <input type="password"
-                                   class="form-control"
-                                   id="password"
-                                   name="password"
-                                   placeholder="Enter your password"
-                                   required>
+                            <label for="password" class="form-label fw-semibold text-dark small mb-1">Password</label>
+                            <div class="sd-password-wrap">
+                                <input type="password"
+                                       class="form-control sd-auth-input"
+                                       id="password"
+                                       name="password"
+                                       autocomplete="current-password"
+                                       enterkeyhint="done"
+                                       placeholder="Enter your password"
+                                       required>
+                                <button type="button"
+                                        class="sd-password-toggle"
+                                        data-password-toggle="password"
+                                        aria-label="Show password"
+                                        aria-pressed="false">
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
+                                </button>
+                            </div>
                         </div>
 
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-primary fw-semibold py-2">
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn sd-auth-submit">
                                 Sign in
                             </button>
                         </div>
                     </form>
+
+                    <div class="text-center pt-2">
+                        <p class="text-secondary mb-0" style="font-size: 0.78rem;">
+                            Accounts are provisioned by your workspace administrator.
+                            <a href="{% url 'landing_page' %}" class="fw-semibold text-decoration-none" style="color: #102820;">
+                                Overview
+                            </a>
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+<script src="{% static 'js/auth-ui.js' %}" defer></script>
 {% endblock %}
