@@ -4,6 +4,10 @@
 ========================================================= */
 
 :root {
+    --bs-primary: #1b4332;
+    --bs-primary-rgb: 27, 67, 50;
+    --bs-link-color: #1b4332;
+    --bs-link-hover-color: #102820;
     --sd-sidebar-bg: #102820;
     --sd-sidebar-border: rgba(255, 255, 255, 0.09);
     --sd-sidebar-text: #d1e3da;
@@ -16,6 +20,18 @@
     --sd-border: #dce7e0;
     --sd-ink: #0f241c;
     --sd-muted: #556b61;
+}
+
+.bg-primary {
+    background: linear-gradient(135deg, #102820, #1b4332) !important;
+}
+
+.text-primary {
+    color: #1b4332 !important;
+}
+
+.bg-primary-subtle {
+    background-color: #e6f2ec !important;
 }
 
 * {

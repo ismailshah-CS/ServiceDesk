@@ -43,6 +43,11 @@ class AccountsViewsTestCase(TestCase):
         res = self.client.get(reverse("login"))
         self.assertEqual(res.status_code, 200)
 
+    def test_landing_page_renders_without_seeded_system_master(self):
+        res = self.client.get(reverse("landing_page"))
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "ServiceDesk")
+
     def test_unauthenticated_dashboard_redirects_to_login_page(self):
         res = self.client.get(reverse("dashboard"), follow=True)
         self.assertEqual(res.status_code, 200)
