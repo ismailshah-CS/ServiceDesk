@@ -1,15 +1,29 @@
+import hashlib
 from django.contrib import messages
 from django.contrib.auth import authenticate, login as auth_login, logout as auth_logout
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.password_validation import validate_password
+from django.core.cache import cache
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect, render
 
 from accounts.models import User
 from organization.models import Company, Department
 
+LOGIN_MAX_ATTEMPTS = 5
+LOGIN_LOCKOUT_SECONDS = 300
+
 
 def _strip(value):
     return value.strip() if isinstance(value, str) else ""
+
+
+def _rate_limit_keys(request, email):
+    ip = request.META.get("REMOTE_ADDR") or "unknown"
+    digest = hashlib.sha256(f"{ip}:{email}".encode("utf-8")).hexdigest()[:32]
+    return f"login_fail:{digest}", f"login_ip_fail:{hashlib.sha256(ip.encode('utf-8')).hexdigest()[:32]}"
 
 
 def login(request):
@@ -19,10 +33,24 @@ def login(request):
     if request.method == "POST":
         email = _strip(request.POST.get("email")).lower()
         password = _strip(request.POST.get("password"))
-        user = authenticate(email=email, password=password)
+        pair_key, ip_key = _rate_limit_keys(request, email)
 
+        if (cache.get(pair_key, 0) >= LOGIN_MAX_ATTEMPTS) or (cache.get(ip_key, 0) >= LOGIN_MAX_ATTEMPTS * 3):
+            return render(
+                request,
+                "accounts/login.html",
+                {"error": "Too many failed login attempts. Please wait 5 minutes and try again."},
+                status=429,
+            )
+
+        user = authenticate(request=request, email=email, password=password)
         if user is None:
+            cache.set(pair_key, cache.get(pair_key, 0) + 1, LOGIN_LOCKOUT_SECONDS)
+            cache.set(ip_key, cache.get(ip_key, 0) + 1, LOGIN_LOCKOUT_SECONDS)
             return render(request, "accounts/login.html", {"error": "Invalid Email or Password."})
+
+        cache.delete(pair_key)
+        cache.delete(ip_key)
         auth_login(request, user)
         return redirect("dashboard")
 
@@ -79,6 +107,13 @@ def sign_up(request):
         if role not in allowed_roles:
             return render(request, "accounts/signup.html", {"context": context, "error": "Invalid Role Selected!"})
 
+        if not f_name or not l_name:
+            return render(
+                request,
+                "accounts/signup.html",
+                {"context": context, "error": "First Name and Last Name are required."},
+            )
+
         if request.user.role == "SUPER_ADMIN":
             existing_admin = User.objects.filter(role="COMPANY_ADMIN", company=company).first()
             if existing_admin:
@@ -98,30 +133,27 @@ def sign_up(request):
         if User.objects.filter(email=email).exists():
             return render(request, "accounts/signup.html", {"context": context, "error": "Email Is Already Exists!"})
 
-        if not email.endswith("@gmail.com") or email.count("gmail.com") != 1:
+        try:
+            validate_email(email)
+        except ValidationError:
             return render(request, "accounts/signup.html", {"context": context, "error": "Please Enter Valid Email!"})
 
         if User.objects.filter(phone=phone).exists():
             return render(request, "accounts/signup.html", {"context": context, "error": "Phone Number Is Already Exists!"})
 
-        if len(phone) != 10 or not phone.isdigit() or phone[0] not in "6789":
-            if len(phone) != 10 or not phone.isdigit():
-                return render(
-                    request,
-                    "accounts/signup.html",
-                    {"context": context, "error": "Phone Number Must Be Contain 10 Digits!"},
-                )
-            return render(request, "accounts/signup.html", {"context": context, "error": "Please Enter Valid Phone Number!"})
-
-        if len(password) < 8:
+        if len(phone) != 10 or not phone.isdigit():
             return render(
                 request,
                 "accounts/signup.html",
-                {"context": context, "error": "Password Must Be Contain 8 Digits!"},
+                {"context": context, "error": "Phone Number Must Be Contain 10 Digits!"},
             )
+        if phone[0] not in "6789":
+            return render(request, "accounts/signup.html", {"context": context, "error": "Please Enter Valid Phone Number!"})
 
-        if password == "12345678":
-            return render(request, "accounts/signup.html", {"context": context, "error": "Password Must Not Be Simple!"})
+        try:
+            validate_password(password, user=User(email=email, first_name=f_name, last_name=l_name))
+        except ValidationError as exc:
+            return render(request, "accounts/signup.html", {"context": context, "error": " ".join(exc.messages)})
 
         if request.user.role == "SUPER_ADMIN":
             User.objects.create_user(

@@ -1,5 +1,6 @@
 import json
 
+from django.http import HttpResponseForbidden
 from django.shortcuts import render
 from accounts.models import User
 from core.models import SystemMaster
@@ -55,6 +56,7 @@ def dashboard(request):
             "created_tickets": Ticket.objects.count(),
             "closed_tickets": Ticket.objects.filter(status="CLOSED").count(),
         }
+    else:
+        return HttpResponseForbidden("You do not have permission to access the dashboard.")
 
-    
-    return render(request,"core/dashboard.html",context)
+    return render(request, "core/dashboard.html", context)

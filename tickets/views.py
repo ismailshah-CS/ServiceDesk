@@ -1,4 +1,5 @@
 import os
+import re
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
@@ -10,12 +11,19 @@ from organization.models import Company, Department, Team, TeamMembership
 from tickets.models import Ticket, TicketAttachment, TicketCategory, TicketComment
 
 ALLOWED_ATTACHMENT_EXTS = {".png", ".jpeg", ".jpg", ".pdf"}
+MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024  # 5 MB per file
+MAX_ATTACHMENTS_PER_TICKET = 5
 VALID_TICKET_STATUSES = {choice[0] for choice in Ticket.Status.choices}
 VALID_TICKET_PRIORITIES = {choice[0] for choice in Ticket.Priority.choices}
 
 
 def _strip(value):
     return value.strip() if isinstance(value, str) else ""
+
+
+def _safe_filename(name):
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", os.path.basename(name or "attachment")).strip("._")
+    return cleaned or "attachment"
 
 
 def _can_access_company(user, company):
@@ -140,10 +148,15 @@ def create_tickets(request):
         if not customer_obj or not category_obj or not subject or priority not in VALID_TICKET_PRIORITIES:
             return render_error("Please provide valid customer, category, subject, and priority.")
 
+        if len(files) > MAX_ATTACHMENTS_PER_TICKET:
+            return render_error(f"You can upload at most {MAX_ATTACHMENTS_PER_TICKET} files per ticket.")
+
         for uploaded in files:
             ext = os.path.splitext(uploaded.name)[1].lower()
             if ext not in ALLOWED_ATTACHMENT_EXTS:
                 return render_error("Please Select Valid File/Files!")
+            if uploaded.size > MAX_ATTACHMENT_BYTES:
+                return render_error("Each uploaded file must be 5 MB or smaller.")
 
         ticket_count = Ticket.objects.filter(company_id=company).count()
         ticket_number = f"TKT-{company.name}-{ticket_count + 1}"
@@ -159,11 +172,12 @@ def create_tickets(request):
         )
 
         for uploaded in files:
+            safe_label = _safe_filename(filename or os.path.splitext(uploaded.name)[0])
             TicketAttachment.objects.create(
                 ticket=ticket_obj,
                 uploaded_by=request.user,
                 file=uploaded,
-                filename=filename or os.path.splitext(uploaded.name)[0],
+                filename=safe_label[:150],
                 file_size=uploaded.size,
             )
 
@@ -210,12 +224,17 @@ def download_attachment(request, id):
         return HttpResponseForbidden("You do not have permission to download this attachment.")
 
     original_name = attachment.file.name
-    extension = os.path.splitext(original_name)[1]
-    custom_name = (
-        f"{attachment.filename}-{attachment.ticket.customer_id.first_name}-"
-        f"{attachment.ticket.customer_id.id}{extension}"
-    )
-    return FileResponse(attachment.file.open("rb"), as_attachment=True, filename=custom_name)
+    extension = os.path.splitext(original_name)[1].lower()
+    if extension not in ALLOWED_ATTACHMENT_EXTS:
+        extension = ""
+    safe_base = _safe_filename(attachment.filename)
+    safe_customer = _safe_filename(attachment.ticket.customer_id.first_name)
+    custom_name = f"{safe_base}-{safe_customer}-{attachment.ticket.customer_id.id}{extension}"
+
+    inline = request.GET.get("inline") == "1" and extension in {".png", ".jpeg", ".jpg", ".pdf"}
+    response = FileResponse(attachment.file.open("rb"), as_attachment=not inline, filename=custom_name)
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 @login_required

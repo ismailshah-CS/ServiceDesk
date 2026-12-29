@@ -184,3 +184,63 @@ class TicketViewsTestCase(TestCase):
         self.ticket_a.refresh_from_db()
         self.assertEqual(self.ticket_a.status, Ticket.Status.IN_PROGRESS)
         self.assertEqual(TicketComment.objects.filter(ticket=self.ticket_a, user=self.agent_a).count(), 1)
+
+    def test_upload_validation_blocks_oversized_or_unsafe_files_and_sanitizes_download(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with override_settings(MEDIA_ROOT=tmpdir):
+                self.client.force_login(self.manager_a)
+
+                bad_ext = SimpleUploadedFile("payload.html", b"<script>alert(1)</script>", content_type="text/html")
+                res_bad = self.client.post(
+                    reverse("create_tickets"),
+                    {
+                        "customer": str(self.customer_a.id),
+                        "category": str(self.cat_a.id),
+                        "subject": "Bad file",
+                        "description": "Should fail",
+                        "priority": Ticket.Priority.LOW,
+                        "filename": "payload",
+                        "file": bad_ext,
+                    },
+                )
+                self.assertEqual(res_bad.status_code, 200)
+                self.assertFalse(Ticket.objects.filter(subject="Bad file").exists())
+
+                oversized = SimpleUploadedFile("big.png", b"a" * (5 * 1024 * 1024 + 1), content_type="image/png")
+                res_big = self.client.post(
+                    reverse("create_tickets"),
+                    {
+                        "customer": str(self.customer_a.id),
+                        "category": str(self.cat_a.id),
+                        "subject": "Too big",
+                        "description": "Should fail",
+                        "priority": Ticket.Priority.LOW,
+                        "filename": "big",
+                        "file": oversized,
+                    },
+                )
+                self.assertEqual(res_big.status_code, 200)
+                self.assertFalse(Ticket.objects.filter(subject="Too big").exists())
+
+                valid = SimpleUploadedFile("ok.png", b"png-data", content_type="image/png")
+                res_ok = self.client.post(
+                    reverse("create_tickets"),
+                    {
+                        "customer": str(self.customer_a.id),
+                        "category": str(self.cat_a.id),
+                        "subject": "Clean attachment",
+                        "description": "Valid upload",
+                        "priority": Ticket.Priority.MEDIUM,
+                        "filename": "../../evil/name",
+                        "file": valid,
+                    },
+                )
+                self.assertEqual(res_ok.status_code, 302)
+                att = TicketAttachment.objects.get(ticket__subject="Clean attachment")
+                dl = self.client.get(reverse("download_attachment", args=[att.id]) + "?inline=1")
+                try:
+                    self.assertEqual(dl.status_code, 200)
+                    self.assertEqual(dl.headers.get("X-Content-Type-Options"), "nosniff")
+                    self.assertNotIn("..", dl.headers.get("Content-Disposition", ""))
+                finally:
+                    dl.close()
