@@ -17,10 +17,9 @@
         <div class="card-body p-4">
             <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
                 <div>
-                    <span class="badge bg-primary-subtle text-primary fw-semibold px-3 py-2 mb-2">
-                        <i class="bi bi-grid-1x2-fill me-1"></i>
-                        {{ request.user.get_role_display|upper }} WORKSPACE
-                    </span>
+                    <div class="small fw-bold text-uppercase mb-1" style="color: #2d6a4f; letter-spacing: 0.06em;">
+                        {{ request.user.get_role_display }} Workspace
+                    </div>
                     <h2 class="fw-bold mb-1 text-dark">
                         Welcome back, {{ request.user.first_name }}
                     </h2>
@@ -43,7 +42,7 @@
                             <i class="bi bi-person-plus me-1"></i> Create Company Admin
                         </a>
                         <a href="{% url 'view_assigned_tickets' %}" class="btn btn-outline-secondary fw-semibold px-3 py-2">
-                            <i class="bi bi-ticket-detailed me-1"></i> View All Tickets
+                            <i class="bi bi-ticket-perforated me-1"></i> View All Tickets
                         </a>
                     {% else %}
                         {% if user.role == "COMPANY_ADMIN" or user.role == "MANAGER" %}
@@ -52,10 +51,10 @@
                         </a>
                         {% endif %}
                         <a href="{% url 'create_tickets' %}" class="btn btn-primary fw-semibold px-3 py-2">
-                            <i class="bi bi-plus-circle me-1"></i> Create Ticket
+                            <i class="bi bi-plus-lg me-1"></i> Create Ticket
                         </a>
                         <a href="{% url 'view_assigned_tickets' %}" class="btn btn-outline-secondary fw-semibold px-3 py-2">
-                            <i class="bi bi-ticket-detailed me-1"></i> View Queue
+                            <i class="bi bi-list-ul me-1"></i> View Queue
                         </a>
                     {% endif %}
                 </div>
@@ -79,11 +78,11 @@
                         <div>
                             <div class="text-secondary small fw-semibold mb-1">Total Organizations</div>
                             <h2 class="fw-bold mb-2 text-dark">{{ organizations }}</h2>
-                            <span class="small fw-semibold text-primary">
-                                <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Registered companies
+                            <span class="small fw-semibold" style="color: #1b4332;">
+                                <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> Registered companies
                             </span>
                         </div>
-                        <span class="sd-icon-box bg-primary-subtle text-primary">
+                        <span class="sd-icon-box">
                             <i class="bi bi-buildings"></i>
                         </span>
                     </div>
@@ -98,11 +97,11 @@
                         <div>
                             <div class="text-secondary small fw-semibold mb-1">Total Departments</div>
                             <h2 class="fw-bold mb-2 text-dark">{{ departmnets }}</h2>
-                            <span class="small fw-semibold text-info-emphasis">
-                                <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Active units
+                            <span class="small fw-semibold text-secondary">
+                                <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> Active units
                             </span>
                         </div>
-                        <span class="sd-icon-box bg-info-subtle text-info-emphasis">
+                        <span class="sd-icon-box">
                             <i class="bi bi-diagram-3"></i>
                         </span>
                     </div>
@@ -117,11 +116,11 @@
                         <div>
                             <div class="text-secondary small fw-semibold mb-1">Total Teams</div>
                             <h2 class="fw-bold mb-2 text-dark">{{ teams }}</h2>
-                            <span class="small fw-semibold text-warning-emphasis">
-                                <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Support squads
+                            <span class="small fw-semibold text-secondary">
+                                <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> Support squads
                             </span>
                         </div>
-                        <span class="sd-icon-box bg-warning-subtle text-warning-emphasis">
+                        <span class="sd-icon-box">
                             <i class="bi bi-people"></i>
                         </span>
                     </div>
@@ -137,10 +136,10 @@
                             <div class="text-secondary small fw-semibold mb-1">Total Users</div>
                             <h2 class="fw-bold mb-2 text-dark">{{ users }}</h2>
                             <span class="small fw-semibold text-secondary">
-                                <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Admins, agents &amp; customers
+                                <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> Admins, agents &amp; customers
                             </span>
                         </div>
-                        <span class="sd-icon-box bg-secondary-subtle text-secondary">
+                        <span class="sd-icon-box">
                             <i class="bi bi-person-badge"></i>
                         </span>
                     </div>
@@ -156,10 +155,10 @@
                             <div class="text-secondary small fw-semibold mb-1">Total Tickets Created</div>
                             <h2 class="fw-bold mb-2 text-dark">{{ created_tickets }}</h2>
                             <span class="small fw-semibold text-success">
-                                <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> All-time requests
+                                <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> All-time requests
                             </span>
                         </div>
-                        <span class="sd-icon-box bg-success-subtle text-success">
+                        <span class="sd-icon-box">
                             <i class="bi bi-ticket-perforated"></i>
                         </span>
                     </div>
@@ -174,12 +173,12 @@
                         <div>
                             <div class="text-secondary small fw-semibold mb-1">Total Tickets Closed</div>
                             <h2 class="fw-bold mb-2 text-dark">{{ closed_tickets }}</h2>
-                            <span class="small fw-semibold text-danger">
-                                <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Completed tickets
+                            <span class="small fw-semibold text-secondary">
+                                <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> Completed tickets
                             </span>
                         </div>
-                        <span class="sd-icon-box bg-danger-subtle text-danger">
-                            <i class="bi bi-lock"></i>
+                        <span class="sd-icon-box">
+                            <i class="bi bi-archive"></i>
                         </span>
                     </div>
                 </div>
@@ -204,12 +203,12 @@
                             <div>
                                 <div class="text-secondary small fw-semibold mb-1">Open Tickets</div>
                                 <h2 class="fw-bold mb-2 text-dark">{{ open_tickets }}</h2>
-                                <span class="small fw-semibold text-primary">
-                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Awaiting assignment
+                                <span class="small fw-semibold" style="color: #1b4332;">
+                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> Awaiting assignment
                                 </span>
                             </div>
-                            <span class="sd-icon-box bg-primary-subtle text-primary">
-                                <i class="bi bi-folder2-open"></i>
+                            <span class="sd-icon-box">
+                                <i class="bi bi-inbox"></i>
                             </span>
                         </div>
                     </div>
@@ -226,10 +225,10 @@
                                 <div class="text-secondary small fw-semibold mb-1">Assigned Tickets</div>
                                 <h2 class="fw-bold mb-2 text-dark">{{ assigned_tickets }}</h2>
                                 <span class="small fw-semibold text-info-emphasis">
-                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Assigned to agents
+                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> Assigned to agents
                                 </span>
                             </div>
-                            <span class="sd-icon-box bg-info-subtle text-info-emphasis">
+                            <span class="sd-icon-box">
                                 <i class="bi bi-person-check"></i>
                             </span>
                         </div>
@@ -247,11 +246,11 @@
                                 <div class="text-secondary small fw-semibold mb-1">In Progress</div>
                                 <h2 class="fw-bold mb-2 text-dark">{{ in_progress_tickets }}</h2>
                                 <span class="small fw-semibold text-warning-emphasis">
-                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Currently handled
+                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> Currently handled
                                 </span>
                             </div>
-                            <span class="sd-icon-box bg-warning-subtle text-warning-emphasis">
-                                <i class="bi bi-hourglass-split"></i>
+                            <span class="sd-icon-box">
+                                <i class="bi bi-arrow-repeat"></i>
                             </span>
                         </div>
                     </div>
@@ -268,11 +267,11 @@
                                 <div class="text-secondary small fw-semibold mb-1">Pending Tickets</div>
                                 <h2 class="fw-bold mb-2 text-dark">{{ pending_tickets }}</h2>
                                 <span class="small fw-semibold text-secondary">
-                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Waiting for response
+                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> Waiting for response
                                 </span>
                             </div>
-                            <span class="sd-icon-box bg-secondary-subtle text-secondary">
-                                <i class="bi bi-pause-circle"></i>
+                            <span class="sd-icon-box">
+                                <i class="bi bi-clock"></i>
                             </span>
                         </div>
                     </div>
@@ -289,11 +288,11 @@
                                 <div class="text-secondary small fw-semibold mb-1">Resolved Tickets</div>
                                 <h2 class="fw-bold mb-2 text-dark">{{ resolved_tickets }}</h2>
                                 <span class="small fw-semibold text-success">
-                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Successfully resolved
+                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> Successfully resolved
                                 </span>
                             </div>
-                            <span class="sd-icon-box bg-success-subtle text-success">
-                                <i class="bi bi-check-circle"></i>
+                            <span class="sd-icon-box">
+                                <i class="bi bi-check2-circle"></i>
                             </span>
                         </div>
                     </div>
@@ -310,11 +309,11 @@
                                 <div class="text-secondary small fw-semibold mb-1">Closed Tickets</div>
                                 <h2 class="fw-bold mb-2 text-dark">{{ closed_tickets }}</h2>
                                 <span class="small fw-semibold text-danger">
-                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i> Ticket completed
+                                    <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i> Ticket completed
                                 </span>
                             </div>
-                            <span class="sd-icon-box bg-danger-subtle text-danger">
-                                <i class="bi bi-lock"></i>
+                            <span class="sd-icon-box">
+                                <i class="bi bi-archive"></i>
                             </span>
                         </div>
                     </div>

@@ -272,14 +272,35 @@ body {
 }
 
 .sd-icon-box {
-    width: 44px;
-    height: 44px;
-    border-radius: 11px;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     flex-shrink: 0;
+    background: #f3f7f4;
+    border: 1px solid var(--sd-border);
+    color: var(--sd-accent);
+}
+
+.sd-org-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--sd-border);
+    background: #f8fbf9;
+    color: var(--sd-ink);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.sd-org-chip i {
+    color: var(--sd-accent-2);
+    font-size: 0.9rem;
 }
 
 .sd-filter-pill {

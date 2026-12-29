@@ -24,10 +24,12 @@
         <!-- Left Sidebar -->
         <aside class="sd-sidebar" id="sdSidebar" aria-label="Primary navigation">
             <a class="sd-brand" href="{% url 'dashboard' %}">
-                <img src="{% static 'img/Servicedesk.png' %}"
-                     alt="ServiceDesk"
-                     class="rounded-3 bg-white p-1"
-                     style="width: 34px; height: 34px; object-fit: contain;">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 p-1"
+                      style="background: #f3f7f4; width: 34px; height: 34px; flex-shrink: 0;">
+                    <img src="{% static 'img/Servicedesk.png' %}"
+                         alt="ServiceDesk"
+                         style="width: 24px; height: 24px; object-fit: contain;">
+                </span>
                 <span>ServiceDesk</span>
             </a>
 
@@ -36,13 +38,13 @@
 
                 <a href="{% url 'dashboard' %}"
                    class="sd-nav-link {% if url_name == 'dashboard' %}active{% endif %}">
-                    <i class="bi bi-grid-1x2-fill"></i>
+                    <i class="bi bi-grid"></i>
                     <span>Dashboard</span>
                 </a>
 
                 <a href="{% url 'view_assigned_tickets' %}"
                    class="sd-nav-link {% if url_name == 'view_assigned_tickets' or url_name == 'view_ticket' or url_name == 'assign_to_agents' or url_name == 'ticket_comment' %}active{% endif %}">
-                    <i class="bi bi-ticket-perforated-fill"></i>
+                    <i class="bi bi-ticket-perforated"></i>
                     <span>
                         {% if request.user.role == 'CUSTOMER' %}My Tickets{% elif request.user.role == 'AGENT' %}Assigned Tickets{% else %}All Tickets{% endif %}
                     </span>
@@ -51,7 +53,7 @@
                 {% if request.user.role != 'SUPER_ADMIN' %}
                 <a href="{% url 'create_tickets' %}"
                    class="sd-nav-link {% if url_name == 'create_tickets' %}active{% endif %}">
-                    <i class="bi bi-plus-square-fill"></i>
+                    <i class="bi bi-plus-square"></i>
                     <span>New Ticket</span>
                 </a>
                 {% endif %}
@@ -61,27 +63,27 @@
 
                 <a href="{% url 'home' %}"
                    class="sd-nav-link {% if url_name == 'home' or url_name == 'add_company' or url_name == 'update_company' or url_name == 'add_department' or url_name == 'update_department' or url_name == 'add_view_teams' or url_name == 'add_team_member' %}active{% endif %}">
-                    <i class="bi bi-buildings-fill"></i>
+                    <i class="bi bi-buildings"></i>
                     <span>Organizations</span>
                 </a>
 
                 {% if request.user.role != 'SUPER_ADMIN' and request.user.company %}
                 <a href="{% url 'view_ticket_categories' request.user.company.id %}"
                    class="sd-nav-link {% if url_name == 'view_ticket_categories' or url_name == 'add_ticket_category' %}active{% endif %}">
-                    <i class="bi bi-tags-fill"></i>
+                    <i class="bi bi-tags"></i>
                     <span>Categories</span>
                 </a>
                 {% endif %}
 
                 <a href="{% url 'sign_up' %}"
                    class="sd-nav-link {% if url_name == 'sign_up' %}active{% endif %}">
-                    <i class="bi bi-person-plus-fill"></i>
+                    <i class="bi bi-person-plus"></i>
                     <span>{% if request.user.role == 'SUPER_ADMIN' %}Add Company Admin{% else %}Add User{% endif %}</span>
                 </a>
                 {% elif request.user.role == 'AGENT' and request.user.company %}
                 <a href="{% url 'view_ticket_categories' request.user.company.id %}"
                    class="sd-nav-link {% if url_name == 'view_ticket_categories' %}active{% endif %}">
-                    <i class="bi bi-tags-fill"></i>
+                    <i class="bi bi-tags"></i>
                     <span>Categories</span>
                 </a>
                 {% endif %}
@@ -115,11 +117,9 @@
                         <i class="bi bi-list fs-5"></i>
                     </button>
 
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="badge fw-semibold px-3 py-2 rounded-pill" style="background: #e6f2ec; color: #1b4332;">
-                            <i class="bi bi-building me-1"></i>
-                            {% if request.user.company %}{{ request.user.company.name }}{% else %}System Admin{% endif %}
-                        </span>
+                    <div class="sd-org-chip">
+                        <i class="bi bi-building"></i>
+                        <span>{% if request.user.company %}{{ request.user.company.name }}{% else %}System Admin{% endif %}</span>
                     </div>
                 </div>
 
