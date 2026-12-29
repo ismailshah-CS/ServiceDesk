@@ -31,6 +31,69 @@ The application uses role-based access control to provide different functionalit
 | Agent | Handle assigned tickets and resolve issues |
 | Customer | Create tickets and track their progress |
 
+## User Flow
+
+End-to-end role-based workflow across onboarding, ticket creation, triage/assignment, and resolution:
+
+```mermaid
+flowchart TD
+    classDef allUsers fill:#4f46e5,stroke:#312e81,color:#ffffff,rx:16,ry:16
+    classDef adminMgr fill:#0f172a,stroke:#334155,color:#ffffff,rx:16,ry:16
+    classDef agentRole fill:#059669,stroke:#064e3b,color:#ffffff,rx:16,ry:16
+    classDef customerRole fill:#ea580c,stroke:#9a3412,color:#ffffff,rx:16,ry:16
+
+    subgraph Legend["Role Legend"]
+        direction LR
+        L_ALL["All Authenticated Users"]:::allUsers
+        L_ADMIN["Admin / Manager"]:::adminMgr
+        L_AGENT["Support Agent"]:::agentRole
+        L_CUST["Customer"]:::customerRole
+    end
+
+    Start(["Landing Page"]):::allUsers --> AuthCheck{"Signed in?"}
+    AuthCheck -- "No" --> Login["Sign In (/accounts/)"]:::allUsers
+    Login --> AuthValid{"Valid credentials?"}
+    AuthValid -- "No" --> LoginErr["Show Login Error"]:::allUsers --> Login
+    AuthValid -- "Yes" --> Dash["Role-Based Dashboard (/dashboard)"]:::allUsers
+    AuthCheck -- "Yes" --> Dash
+
+    Dash --> RoleBranch{"User Role?"}
+
+    %% Super Admin / Company Admin / Manager Administration
+    RoleBranch -- "Super Admin" --> OrgMgmt["Manage Organizations (/organization/home)"]:::adminMgr
+    OrgMgmt --> CreateOrg["Add / Update / Toggle Organization"]:::adminMgr
+    OrgMgmt --> AddCoAdmin["Create Company Admin (/accounts/sign_up)"]:::adminMgr
+
+    RoleBranch -- "Company Admin / Manager" --> TeamMgmt["Manage Departments, Teams & Members"]:::adminMgr
+    TeamMgmt --> CatMgmt["Manage Ticket Categories"]:::adminMgr
+    TeamMgmt --> AddUsers["Add Managers, Agents & Customers"]:::adminMgr
+
+    %% Ticket Creation Flow
+    RoleBranch -- "Customer / Staff" --> RaiseCheck{"Need to raise a ticket?"}
+    RaiseCheck -- "Yes" --> CreateTkt["Create Ticket + Attachments (/tickets/create_tickets)"]:::customerRole
+    CreateTkt --> TktOpen["Ticket Created (Status: OPEN)"]:::allUsers
+
+    %% Ticket Queue & Triage Flow
+    RaiseCheck -- "No" --> Queue["Filterable Ticket Queue (/tickets/view_assigned_tickets)"]:::allUsers
+    TktOpen --> Queue
+    Queue --> SearchFilter["Filter by Status Pills or Search Query"]:::allUsers
+    SearchFilter --> ViewDetail["Ticket Detail & Attachments (/tickets/view_ticket/id)"]:::allUsers
+
+    ViewDetail --> AssignCheck{"Admin/Manager needs to assign?"}
+    AssignCheck -- "Yes" --> AssignForm["Assign Ticket (/tickets/assign_to_agents/id)"]:::adminMgr
+    AssignForm --> AjaxDept["Select Department -> AJAX Load Teams"]:::adminMgr
+    AjaxDept --> AjaxTeam["Select Team -> AJAX Load Agents"]:::adminMgr
+    AjaxTeam --> TktAssigned["Ticket Assigned (Status: ASSIGNED)"]:::adminMgr
+
+    %% Agent Resolution Flow
+    TktAssigned --> AgentWork["Agent Opens Ticket Queue"]:::agentRole
+    AssignCheck -- "Agent Update" --> AgentWork
+    AgentWork --> AddComment["Add Comment & Update Status (/tickets/ticket_comment/id)"]:::agentRole
+    AddComment --> StatusChoice{"Next Status?"}
+    StatusChoice -- "IN_PROGRESS / PENDING" --> AgentWork
+    StatusChoice -- "RESOLVED / CLOSED" --> Done(["Ticket Completed"]):::agentRole
+```
+
 ## Technology Stack
 
 - **Backend:** Python, Django

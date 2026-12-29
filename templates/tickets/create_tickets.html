@@ -78,7 +78,7 @@
 
                                 <select name="customer" id="customer" class="form-select form-select-lg" required>
                                 {% if user.role == "CUSTOMER" %}
-                                    <option value="{{ user.id }}" selected disabled>
+                                    <option value="{{ user.id }}" selected>
                                         {{user.first_name}} {{ user.last_name }}
                                     </option>
                                     {% else %}
@@ -133,7 +133,7 @@
                             </label>
 
                             <input
-                                value="{% if context.subject %} {{context.subject}} {% endif %}"
+                                value="{% if context.subject %}{{context.subject}}{% endif %}"
                                 type="text"
                                 name="subject"
                                 id="subject"
@@ -154,7 +154,7 @@
                                 class="form-control"
                                 rows="5"
                                 placeholder="Describe your issue in detail..."
-                                required>{% if context.description %} {{context.description}} {% endif %}</textarea>
+                                required>{% if context.description %}{{context.description}}{% endif %}</textarea>
                         </div>
 
                         <!-- Priority -->
@@ -196,7 +196,7 @@
                             </label>
 
                             <input
-                                value="{% if context.filename %} {{context.filename}} {% endif %}"
+                                value="{% if context.filename %}{{context.filename}}{% endif %}"
                                 type="text"
                                 name="filename"
                                 id="filename"

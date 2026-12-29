@@ -43,6 +43,11 @@ class AccountsViewsTestCase(TestCase):
         res = self.client.get(reverse("login"))
         self.assertEqual(res.status_code, 200)
 
+    def test_unauthenticated_dashboard_redirects_to_login_page(self):
+        res = self.client.get(reverse("dashboard"), follow=True)
+        self.assertEqual(res.status_code, 200)
+        self.assertRedirects(res, f"{reverse('login')}?next={reverse('dashboard')}")
+
     def test_user_str_returns_email(self):
         self.assertEqual(str(self.admin_a), "admina@gmail.com")
 

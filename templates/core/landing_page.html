@@ -1210,6 +1210,10 @@
                             <i class="bi bi-youtube"></i>
                         </a>
                         {% endif %}
+
+                        {% if not social.facebook and not social.instagram and not social.twitter and not social.youtube %}
+                        <p class="text-white-50 small mb-0">Support portal online for organizations and teams.</p>
+                        {% endif %}
                     </div>
                 </div>
             </div>
