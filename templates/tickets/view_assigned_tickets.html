@@ -38,6 +38,7 @@
                         <button type="button" class="sd-tab-btn" data-status="PENDING">Pending</button>
                         <button type="button" class="sd-tab-btn" data-status="RESOLVED">Resolved</button>
                         <button type="button" class="sd-tab-btn" data-status="CLOSED">Closed</button>
+                        <button type="button" class="sd-tab-btn" data-status="ESCALATED">Escalated</button>
                     </div>
 
                     <input type="search"
@@ -75,11 +76,15 @@
                         {% for i in tickets %}
                         <tr class="ticket-row"
                             data-status="{{ i.status }}"
+                            data-escalated="{% if i.is_escalated %}1{% else %}0{% endif %}"
                             data-search="{{ i.ticket_number|lower }} {{ i.subject|lower }} {{ i.customer_id.first_name|lower }} {{ i.customer_id.last_name|lower }} {{ i.category_id.name|lower }} {% if i.department_id %}{{ i.department_id.name|lower }}{% endif %} {% if i.assigned_agent_id %}{{ i.assigned_agent_id.first_name|lower }} {{ i.assigned_agent_id.last_name|lower }}{% endif %}">
                             <td class="ps-4 fw-semibold text-nowrap">
                                 <a href="{% url 'view_ticket' i.id %}" class="text-decoration-none text-primary">
                                     {{ i.ticket_number }}
                                 </a>
+                                {% if i.is_escalated %}
+                                    <span class="sd-tag text-danger ms-1" style="font-size: 0.68rem;">L{{ i.escalation_level }}</span>
+                                {% endif %}
                             </td>
 
                             <td style="max-width: 240px;">
@@ -210,7 +215,9 @@
         const noMatchRow = document.getElementById('noMatchTicketsRow');
 
         const params = new URLSearchParams(window.location.search);
-        let activeStatus = (params.get('status') || 'ALL').toUpperCase();
+        let activeStatus = params.get('escalated') === '1'
+            ? 'ESCALATED'
+            : (params.get('status') || 'ALL').toUpperCase();
 
         function applyFilters() {
             const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
@@ -218,8 +225,10 @@
 
             rows.forEach((row) => {
                 const rowStatus = row.getAttribute('data-status');
+                const isEscalated = row.getAttribute('data-escalated') === '1';
                 const rowSearch = row.getAttribute('data-search') || '';
-                const statusMatch = activeStatus === 'ALL' || rowStatus === activeStatus;
+                const statusMatch = activeStatus === 'ALL'
+                    || (activeStatus === 'ESCALATED' ? isEscalated : rowStatus === activeStatus);
                 const searchMatch = !query || rowSearch.includes(query);
                 const show = statusMatch && searchMatch;
                 row.style.display = show ? '' : 'none';

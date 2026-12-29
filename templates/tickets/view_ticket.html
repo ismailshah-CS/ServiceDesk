@@ -20,6 +20,11 @@
                     <h4 class="fw-bold text-dark mb-0">{{ i.ticket_number }}</h4>
                     <span class="sd-tag">{{ i.get_status_display }}</span>
                     <span class="sd-tag">{{ i.get_priority_display }} Priority</span>
+                    {% if i.is_escalated %}
+                        <span class="sd-tag text-danger border-danger-subtle bg-danger-subtle">
+                            Escalated L{{ i.escalation_level }}
+                        </span>
+                    {% endif %}
                 </div>
                 <p class="text-secondary mb-0">{{ i.subject }}</p>
             </div>
@@ -35,11 +40,30 @@
                         <i class="bi bi-chat-left-text me-1"></i> Update / Comment
                     </a>
                 {% endif %}
+                {% if i.status != "CLOSED" %}
+                    <a href="{% url 'escalate_ticket' i.id %}" class="btn btn-outline-danger fw-semibold">
+                        <i class="bi bi-exclamation-triangle me-1"></i> Escalate
+                    </a>
+                {% endif %}
                 <a href="{% url 'view_assigned_tickets' %}" class="btn btn-outline-secondary fw-semibold">
                     <i class="bi bi-arrow-left me-1"></i> Back to Queue
                 </a>
             </div>
         </div>
+
+        {% if i.is_escalated %}
+        <div class="alert alert-danger border-0 mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <strong>Escalated (Level {{ i.escalation_level }}):</strong>
+                {{ i.escalation_reason|default:"Priority review requested." }}
+            </div>
+            {% if i.escalated_by %}
+                <small class="text-danger-emphasis">
+                    By {{ i.escalated_by.get_full_name }}
+                </small>
+            {% endif %}
+        </div>
+        {% endif %}
 
         <div class="row g-4">
             <!-- Left Main Column: Issue & Attachments -->

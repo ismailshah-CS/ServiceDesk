@@ -1,5 +1,7 @@
+import json
 import tempfile
 from unittest.mock import patch
+from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import TestCase, override_settings
@@ -393,3 +395,158 @@ class TicketViewsTestCase(TestCase):
         self.assertEqual(self.client.get(reverse("view_ticket", args=[cust_ticket.id])).status_code, 200)
         self.assertEqual(self.client.get(reverse("ticket_comment", args=[cust_ticket.id])).status_code, 403)
         self.assertEqual(self.client.get(reverse("add_company")).status_code, 403)
+
+    @override_settings(
+        EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend",
+        EMAIL_NOTIFICATIONS_ENABLED=True,
+    )
+    def test_email_notifications_and_ticket_escalation_management(self):
+        mail.outbox.clear()
+        self.client.force_login(self.customer_a)
+
+        # Raise a low-priority ticket -> should email managers/admins
+        res_create = self.client.post(
+            reverse("create_tickets"),
+            {
+                "customer": str(self.customer_a.id),
+                "category": str(self.cat_a.id),
+                "subject": "Payroll app down",
+                "description": "Unable to submit payroll",
+                "priority": Ticket.Priority.LOW,
+                "filename": "",
+            },
+        )
+        self.assertEqual(res_create.status_code, 302)
+        tkt = Ticket.objects.get(subject="Payroll app down")
+        self.assertTrue(len(mail.outbox) >= 1)
+        self.assertIn(tkt.ticket_number, mail.outbox[0].subject)
+
+        # Customer escalates Level 2 -> sets is_escalated, bumps priority to URGENT, notifies & emails staff
+        mail.outbox.clear()
+        esc_url = reverse("escalate_ticket", args=[tkt.id])
+        self.assertEqual(self.client.get(esc_url).status_code, 200)
+        res_esc = self.client.post(
+            esc_url,
+            {"level": "2", "reason": "Month-end payroll deadline in 1 hour"},
+        )
+        self.assertRedirects(res_esc, reverse("view_ticket", args=[tkt.id]))
+        tkt.refresh_from_db()
+        self.assertTrue(tkt.is_escalated)
+        self.assertEqual(tkt.escalation_level, 2)
+        self.assertEqual(tkt.priority, Ticket.Priority.URGENT)
+        self.assertEqual(tkt.escalated_by, self.customer_a)
+        self.assertTrue(
+            Notification.objects.filter(
+                recipient=self.manager_a, ticket=tkt, kind=Notification.Kind.ESCALATED
+            ).exists()
+        )
+        self.assertTrue(any("Escalated" in m.subject for m in mail.outbox))
+
+        # Cross-company customer blocked from escalating
+        self.client.force_login(self.customer_b)
+        self.assertEqual(self.client.post(esc_url, {"level": "1", "reason": "Bypass"}).status_code, 403)
+
+    def test_analytics_reporting_csv_export_and_dashboard_insights(self):
+        # Flag one escalated ticket with formula prefix to verify CSV neutralization
+        formula_ticket = Ticket.objects.create(
+            ticket_number="TKT-Alpha Corp-2",
+            company_id=self.company_a,
+            customer_id=self.customer_a,
+            category_id=self.cat_a,
+            subject="=CMD|calc",
+            description="Formula test",
+            priority=Ticket.Priority.URGENT,
+            is_escalated=True,
+            escalation_level=2,
+        )
+
+        # Customer blocked from org analytics & CSV export
+        self.client.force_login(self.customer_a)
+        self.assertEqual(self.client.get(reverse("analytics_report")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("export_analytics_csv")).status_code, 403)
+
+        # Customer still sees dashboard insights card
+        cust_dash = self.client.get(reverse("dashboard"))
+        self.assertContains(cust_dash, "Workspace Insights")
+        self.assertContains(cust_dash, "Resolution Rate")
+
+        # Manager sees Analytics page & CSV export
+        self.client.force_login(self.manager_a)
+        res_analytics = self.client.get(reverse("analytics_report") + "?days=30")
+        self.assertEqual(res_analytics.status_code, 200)
+        self.assertContains(res_analytics, "Resolution Rate")
+        self.assertContains(res_analytics, formula_ticket.ticket_number)
+
+        res_csv = self.client.get(reverse("export_analytics_csv"))
+        self.assertEqual(res_csv.status_code, 200)
+        self.assertEqual(res_csv.headers.get("Content-Type"), "text/csv")
+        csv_text = res_csv.content.decode("utf-8")
+        self.assertIn("'=CMD|calc", csv_text)
+
+    def test_rest_api_v1_token_auth_tickets_escalation_and_analytics(self):
+        # Unauthenticated API call returns 401
+        self.assertEqual(self.client.get(reverse("api_tickets_collection")).status_code, 401)
+        self.assertEqual(self.client.get(reverse("api_health")).json()["status"], "ok")
+
+        # Issue token via credentials for Customer A
+        tok_res = self.client.post(
+            reverse("api_issue_token"),
+            data=json.dumps({"email": "customera@gmail.com", "password": "Password123", "name": "CI Script"}),
+            content_type="application/json",
+        )
+        self.assertEqual(tok_res.status_code, 201)
+        cust_token = tok_res.json()["token"]
+        cust_auth = {"HTTP_AUTHORIZATION": f"Bearer {cust_token}"}
+
+        # List scoped tickets via Bearer token
+        list_res = self.client.get(reverse("api_tickets_collection"), **cust_auth)
+        self.assertEqual(list_res.status_code, 200)
+        self.assertEqual(list_res.json()["count"], 1)
+
+        # Create ticket via REST API
+        create_res = self.client.post(
+            reverse("api_tickets_collection"),
+            data=json.dumps(
+                {
+                    "subject": "API Laptop Issue",
+                    "description": "Created over REST",
+                    "category_id": self.cat_a.id,
+                    "priority": "MEDIUM",
+                }
+            ),
+            content_type="application/json",
+            **cust_auth,
+        )
+        self.assertEqual(create_res.status_code, 201)
+        created_id = create_res.json()["id"]
+
+        # Escalate ticket via REST API
+        esc_res = self.client.post(
+            reverse("api_ticket_escalate", args=[created_id]),
+            data=json.dumps({"level": 2, "reason": "Urgent API escalation"}),
+            content_type="application/json",
+            **cust_auth,
+        )
+        self.assertEqual(esc_res.status_code, 200)
+        self.assertTrue(esc_res.json()["is_escalated"])
+        self.assertEqual(esc_res.json()["priority"], "URGENT")
+
+        # Customer cannot post agent status comment via API
+        forbidden_comment = self.client.post(
+            reverse("api_ticket_comment", args=[self.ticket_a.id]),
+            data=json.dumps({"status": "RESOLVED", "comment": "Hacked"}),
+            content_type="application/json",
+            **cust_auth,
+        )
+        self.assertEqual(forbidden_comment.status_code, 403)
+
+        # Analytics summary endpoint works for Bearer token and web token management works for logged-in user
+        analytics_res = self.client.get(reverse("api_analytics_summary"), **cust_auth)
+        self.assertEqual(analytics_res.status_code, 200)
+        self.assertEqual(analytics_res.json()["total"], 2)
+
+        self.client.force_login(self.agent_a)
+        self.assertEqual(self.client.get(reverse("api_tokens")).status_code, 200)
+        web_tok = self.client.post(reverse("api_tokens"), {"action": "create", "name": "Agent CLI"})
+        self.assertEqual(web_tok.status_code, 200)
+        self.assertContains(web_tok, "sd_")

@@ -1,3 +1,5 @@
+import hashlib
+import secrets
 from django.utils import timezone
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
@@ -66,3 +68,52 @@ class User(AbstractBaseUser,PermissionsMixin):
 
     def get_role(self):
         return self.role
+
+
+class ApiToken(models.Model):
+    """Hashed bearer token for REST API authentication."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="api_tokens")
+    name = models.CharField(max_length=80, default="REST API Token")
+    token_hash = models.CharField(max_length=64, unique=True, db_index=True)
+    prefix = models.CharField(max_length=12)
+    is_active = models.BooleanField(default=True)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.user.email} ({self.prefix}...)"
+
+    @classmethod
+    def hash_token(cls, raw_token):
+        return hashlib.sha256((raw_token or "").encode("utf-8")).hexdigest()
+
+    @classmethod
+    def issue_for_user(cls, user, name="REST API Token"):
+        raw_token = f"sd_{secrets.token_urlsafe(32)}"
+        token = cls.objects.create(
+            user=user,
+            name=(name or "REST API Token")[:80],
+            token_hash=cls.hash_token(raw_token),
+            prefix=raw_token[:11],
+        )
+        return token, raw_token
+
+    @classmethod
+    def authenticate(cls, raw_token):
+        if not raw_token:
+            return None
+        digest = cls.hash_token(raw_token)
+        token = (
+            cls.objects.select_related("user", "user__company", "user__department")
+            .filter(token_hash=digest, is_active=True, user__is_active=True)
+            .first()
+        )
+        if not token:
+            return None
+        token.last_used_at = timezone.now()
+        token.save(update_fields=["last_used_at"])
+        return token.user

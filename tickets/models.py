@@ -47,6 +47,17 @@ class Ticket(models.Model):
     description = models.TextField(blank=True)
     priority = models.CharField(max_length=20, choices=Priority.choices,default=Priority.URGENT)
     status = models.CharField(max_length=20, choices=Status.choices,default=Status.OPEN)
+    is_escalated = models.BooleanField(default=False, db_index=True)
+    escalation_level = models.PositiveSmallIntegerField(default=0)
+    escalation_reason = models.CharField(max_length=255, blank=True)
+    escalated_at = models.DateTimeField(null=True, blank=True)
+    escalated_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="escalated_tickets",
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -95,6 +106,7 @@ class Notification(models.Model):
         ASSIGNED = "ASSIGNED", "Assigned"
         COMMENTED = "COMMENTED", "Commented"
         STATUS_CHANGED = "STATUS_CHANGED", "Status Changed"
+        ESCALATED = "ESCALATED", "Escalated"
 
     recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notifications")
     ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, null=True, blank=True, related_name="notifications")

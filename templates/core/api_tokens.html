@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}REST API Access | ServiceDesk{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show rounded-3 mb-3" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-0">REST API Integration</h4>
+            <small class="text-secondary">
+                Generate scoped Bearer tokens to automate ticket queries, creation, escalation, and reporting.
+            </small>
+        </div>
+        <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary btn-sm fw-semibold">
+            Back to Dashboard
+        </a>
+    </div>
+
+    {% if new_raw_token %}
+    <div class="alert alert-success border mb-4" role="alert">
+        <div class="fw-bold mb-1">Your new API token (copy now &mdash; shown only once):</div>
+        <code class="d-block p-2 rounded bg-white border text-dark user-select-all" id="sdNewApiToken">{{ new_raw_token }}</code>
+    </div>
+    {% endif %}
+
+    <div class="row g-3">
+        <div class="col-12 col-lg-5">
+            <div class="card mb-3">
+                <div class="card-header bg-white px-4 py-3 fw-semibold text-dark">Generate New Token</div>
+                <div class="card-body p-4">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="create">
+                        <div class="mb-3">
+                            <label for="tokenName" class="form-label fw-semibold small text-dark">Token Label</label>
+                            <input type="text"
+                                   id="tokenName"
+                                   name="name"
+                                   class="form-control"
+                                   maxlength="80"
+                                   placeholder="e.g. Monitoring Script, Slack Bot"
+                                   required>
+                        </div>
+                        <button type="submit" class="btn btn-primary fw-semibold">
+                            Generate Bearer Token
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-white px-4 py-3 fw-semibold text-dark">Endpoints (v1)</div>
+                <div class="card-body p-4 small">
+                    <div class="mb-2"><code>GET /api/v1/health/</code> &mdash; Service status</div>
+                    <div class="mb-2"><code>POST /api/v1/auth/token/</code> &mdash; Exchange credentials for token</div>
+                    <div class="mb-2"><code>GET /api/v1/tickets/</code> &mdash; List role-scoped tickets</div>
+                    <div class="mb-2"><code>POST /api/v1/tickets/</code> &mdash; Create support ticket</div>
+                    <div class="mb-2"><code>GET /api/v1/tickets/&lt;id&gt;/</code> &mdash; Ticket detail &amp; comments</div>
+                    <div class="mb-2"><code>POST /api/v1/tickets/&lt;id&gt;/escalate/</code> &mdash; Escalate ticket</div>
+                    <div class="mb-2"><code>POST /api/v1/tickets/&lt;id&gt;/comments/</code> &mdash; Agent update</div>
+                    <div class="mb-3"><code>GET /api/v1/analytics/summary/</code> &mdash; Role-scoped metrics</div>
+                    <pre class="p-2 rounded bg-light border mb-0" style="font-size: 0.75rem;">curl -H "Authorization: Bearer &lt;TOKEN&gt;" http://127.0.0.1:8000/api/v1/tickets/</pre>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-7">
+            <div class="card overflow-hidden">
+                <div class="card-header bg-white px-4 py-3 fw-semibold text-dark">Active &amp; Recent Tokens</div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">Label</th>
+                                    <th>Prefix</th>
+                                    <th>Status</th>
+                                    <th>Last Used</th>
+                                    <th class="text-end pe-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tok in tokens %}
+                                <tr>
+                                    <td class="ps-4 fw-medium text-dark">{{ tok.name }}</td>
+                                    <td><code>{{ tok.prefix }}...</code></td>
+                                    <td>
+                                        {% if tok.is_active %}
+                                            <span class="sd-tag text-success">Active</span>
+                                        {% else %}
+                                            <span class="sd-tag text-secondary">Revoked</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-secondary small">
+                                        {% if tok.last_used_at %}{{ tok.last_used_at|date:"Y-m-d H:i" }}{% else %}Never{% endif %}
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        {% if tok.is_active %}
+                                        <form method="post" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="revoke">
+                                            <input type="hidden" name="token_id" value="{{ tok.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Revoke</button>
+                                        </form>
+                                        {% else %}
+                                            <span class="text-secondary small">&mdash;</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-secondary small">
+                                        No API tokens generated yet.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

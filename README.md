@@ -19,8 +19,12 @@ The application uses role-based access control to provide different functionalit
 - **Status Tracking:** Track tickets through different stages of resolution.
 - **Ticket Comments:** Maintain communication and updates on tickets.
 - **File Attachments:** Upload and manage ticket-related attachments with extension/size validation and authorized downloads.
-- **Real-Time Ticket Notifications:** Live topbar notification center, unread badge, toast alerts, and read-state tracking on ticket creation, assignment, and updates.
-- **Dashboard:** View ticket statistics and filter queues by status.
+- **Real-Time Ticket Notifications:** Live topbar notification center, unread badge, toast alerts, desktop OS notifications, and read-state tracking on ticket creation, assignment, updates, and escalation.
+- **Email Notifications:** Automated SMTP/console email dispatch on ticket creation, assignment, status/comment updates, and escalation.
+- **Ticket Escalation Management:** Level 1 (Manager Review) & Level 2 (Urgent Executive) escalation workflows with automatic priority bump, audit comments, and instant alerts.
+- **Advanced Analytics & Reporting:** Role-scoped analytics dashboard (`/analytics/`) with time-window filters, priority/category/department breakdowns, agent workload metrics, and formula-safe CSV export.
+- **Improved Dashboard Insights:** Resolution rate, active backlog, escalated ticket tracking, and priority progress bars directly on the workspace dashboard.
+- **REST API Integration:** Token-authenticated JSON API (`/api/v1/`) with Bearer token management (`/api-tokens/`) for querying, creating, escalating, commenting on tickets, and reading analytics.
 
 ## User Roles
 
@@ -29,8 +33,8 @@ The application uses role-based access control to provide different functionalit
 | Super Admin | Manage the overall platform and organizations | Organizations (`/organization/home`, add/update/toggle), Create Company Admin, All Tickets |
 | Company Admin | Manage organization structure, users, and support ops | Dashboard, Organizations, Departments, Teams & Members, Categories, Add Users, Support Tickets, Assign Agent |
 | Manager | Coordinate teams, categories, users, and triage | Dashboard, Organization View, Teams & Members, Categories, Add Users, Support Tickets, Assign Agent |
-| Support Agent (Employee) | Work assigned tickets and post status updates | Dashboard, Assigned Tickets, Ticket Details, Post Comment & Status Update, Create Ticket, Categories |
-| Customer | Raise support requests and track resolution | Dashboard, My Tickets, Create Ticket & Attachments, Own Ticket Details & Activity Updates |
+| Support Agent (Employee) | Work assigned tickets and post status updates | Dashboard, Assigned Tickets, Ticket Details, Post Comment & Status Update, Escalate, Create Ticket, Categories, API Tokens |
+| Customer | Raise support requests and track resolution | Dashboard, My Tickets, Create Ticket & Attachments, Own Ticket Details, Escalate, Activity Updates, API Tokens |
 
 ## Screenshots
 
@@ -226,13 +230,18 @@ http://127.0.0.1:8000/
 ### PaaS (Render / Railway / Fly.io)
 - Uses `Procfile` (`migrate` release command + `gunicorn config.wsgi:application`) and `whitenoise` for compressed static asset serving.
 
-## Future Improvements
+## REST API v1 Endpoints
 
-- Email notifications.
-- Advanced analytics and reporting.
-- Ticket escalation management.
-- REST API integration.
-- Improved dashboard insights.
+Generate a personal Bearer token in the UI at `/api-tokens/` or exchange credentials via `POST /api/v1/auth/token/`:
+
+- `GET /api/v1/health/` — API health check
+- `POST /api/v1/auth/token/` — Exchange `{"email", "password"}` for a Bearer token
+- `GET /api/v1/tickets/` — List role-scoped tickets (`?status=`, `?priority=`, `?escalated=1`, `?q=`)
+- `POST /api/v1/tickets/` — Create a support ticket
+- `GET /api/v1/tickets/<id>/` — Ticket detail and activity comments
+- `POST /api/v1/tickets/<id>/escalate/` — Escalate ticket (`{"level": 1|2, "reason": "..."}`)
+- `POST /api/v1/tickets/<id>/comments/` — Assigned agent status & comment update
+- `GET /api/v1/analytics/summary/` — Role-scoped analytics summary (`?days=7|30|90`)
 
 ## Author
 

@@ -12,6 +12,12 @@ from django.views.decorators.http import require_POST
 from accounts.models import User
 from organization.models import Company, Department, Team, TeamMembership
 from tickets.models import Notification, Ticket, TicketAttachment, TicketCategory, TicketComment
+from tickets.services import (
+    can_access_ticket as _can_access_ticket,
+    notify_users as _notify_users,
+    perform_ticket_escalation,
+    scoped_tickets_for_user,
+)
 
 ALLOWED_ATTACHMENT_EXTS = {".png", ".jpeg", ".jpg", ".pdf"}
 MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024  # 5 MB per file
@@ -29,45 +35,10 @@ def _safe_filename(name):
     return cleaned or "attachment"
 
 
-def _notify_users(recipients, *, ticket, title, message, kind, exclude_user=None):
-    seen_ids = set()
-    exclude_id = exclude_user.id if exclude_user else None
-    batch = []
-    for recipient in recipients:
-        if not recipient or not recipient.is_active:
-            continue
-        if recipient.id == exclude_id or recipient.id in seen_ids:
-            continue
-        seen_ids.add(recipient.id)
-        batch.append(
-            Notification(
-                recipient=recipient,
-                ticket=ticket,
-                title=title[:150],
-                message=message[:255],
-                kind=kind,
-            )
-        )
-    if batch:
-        Notification.objects.bulk_create(batch)
-
-
 def _can_access_company(user, company):
     if user.role == "SUPER_ADMIN":
         return True
     return company is not None and user.company_id == company.id
-
-
-def _can_access_ticket(user, ticket):
-    if user.role == "SUPER_ADMIN":
-        return True
-    if user.role in {"COMPANY_ADMIN", "MANAGER"}:
-        return ticket.company_id_id == user.company_id
-    if user.role == "AGENT":
-        return ticket.assigned_agent_id_id == user.id
-    if user.role == "CUSTOMER":
-        return ticket.customer_id_id == user.id and ticket.company_id_id == user.company_id
-    return False
 
 
 @login_required
@@ -232,17 +203,16 @@ def create_tickets(request):
 
 @login_required
 def view_assigned_tickets(request):
-    user = request.user
-    if user.role == "CUSTOMER":
-        tickets = Ticket.objects.filter(customer_id=user.id, company_id=user.company).order_by("id")
-    elif user.role in {"COMPANY_ADMIN", "MANAGER"}:
-        tickets = Ticket.objects.filter(company_id=user.company).order_by("id")
-    elif user.role == "AGENT":
-        tickets = Ticket.objects.filter(assigned_agent_id=user.id).order_by("id")
-    elif user.role == "SUPER_ADMIN":
-        tickets = Ticket.objects.all().order_by("id", "company_id")
-    else:
+    if request.user.role not in {"CUSTOMER", "COMPANY_ADMIN", "MANAGER", "AGENT", "SUPER_ADMIN"}:
         return HttpResponseForbidden("You do not have permission to view tickets.")
+
+    tickets = scoped_tickets_for_user(request.user).select_related(
+        "customer_id", "department_id", "category_id", "assigned_agent_id"
+    )
+    if request.user.role == "SUPER_ADMIN":
+        tickets = tickets.order_by("id", "company_id")
+    else:
+        tickets = tickets.order_by("id")
 
     return render(request, "tickets/view_assigned_tickets.html", {"tickets": tickets})
 
@@ -428,6 +398,34 @@ def ticket_comment(request, id):
         return redirect("view_assigned_tickets")
 
     return render(request, "tickets/ticket_comment.html", {"context": context})
+
+
+@login_required
+def escalate_ticket(request, id):
+    ticket = get_object_or_404(Ticket, id=id)
+    if not _can_access_ticket(request.user, ticket):
+        return HttpResponseForbidden("You do not have permission to escalate this ticket.")
+
+    if request.method == "POST":
+        reason = _strip(request.POST.get("reason"))
+        try:
+            level = int(request.POST.get("level") or 1)
+        except (TypeError, ValueError):
+            level = 1
+
+        try:
+            perform_ticket_escalation(ticket, request.user, reason=reason, level=level)
+        except ValueError as exc:
+            return render(
+                request,
+                "tickets/escalate_ticket.html",
+                {"ticket": ticket, "error": str(exc)},
+            )
+
+        messages.warning(request, f"Ticket {ticket.ticket_number} escalated (Level {ticket.escalation_level}).")
+        return redirect("view_ticket", ticket.id)
+
+    return render(request, "tickets/escalate_ticket.html", {"ticket": ticket})
 
 
 @login_required

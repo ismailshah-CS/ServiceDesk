@@ -24,6 +24,7 @@ urlpatterns = [
     path('',include("core.urls")),
     path('organization/',include("organization.urls")),
     path('tickets/',include("tickets.urls")),
+    path('api/v1/',include("tickets.api_urls")),
 ]
 
 from django.conf import settings
