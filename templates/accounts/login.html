@@ -4,71 +4,128 @@
 {% block title %}Sign In | ServiceDesk{% endblock %}
 
 {% block unauth_content %}
-<div class="row justify-content-center align-items-center py-5">
-    <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-            <div class="card-body p-4 p-md-5">
-                {% if error %}
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <i class="bi bi-exclamation-circle me-2"></i>
-                        {{ error }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                {% endif %}
-
-                <div class="text-center mb-4">
-                    <img src="{% static 'img/Servicedesk.png' %}"
-                         alt="ServiceDesk Logo"
-                         class="rounded-4 border p-2 bg-light mb-3"
-                         style="width: 84px; height: 84px; object-fit: contain;">
-                    <h3 class="fw-bold text-dark mb-1">Welcome Back</h3>
-                    <p class="text-secondary small mb-0">Sign in to your ServiceDesk workspace</p>
+<div class="py-4 py-lg-5">
+    <div class="card sd-auth-card border-0">
+        <div class="row g-0">
+            <!-- Left English-Green Halftone Graphic Showcase -->
+            <div class="col-12 col-lg-6 sd-auth-visual d-none d-lg-flex">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="sd-brand-icon" style="width: 30px; height: 30px; font-size: 0.95rem;">
+                        <i class="bi bi-headset"></i>
+                    </span>
+                    <span class="fw-bold text-uppercase small" style="letter-spacing: 0.08em; color: #1b4332;">
+                        ServiceDesk ITSM
+                    </span>
                 </div>
 
-                <form method="post">
-                    {% csrf_token %}
-
-                    <div class="mb-3">
-                        <label for="email" class="form-label fw-semibold text-dark">Email Address</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light text-secondary">
-                                <i class="bi bi-envelope"></i>
-                            </span>
-                            <input type="email"
-                                   class="form-control form-control-lg"
-                                   id="email"
-                                   name="email"
-                                   placeholder="name@company.com"
-                                   required>
-                        </div>
+                <!-- Floating Preview Card -->
+                <div class="sd-auth-preview my-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge rounded-pill px-3 py-2" style="background: #e6f2ec; color: #1b4332;">
+                            <i class="bi bi-ticket-perforated me-1"></i> TKT-104
+                        </span>
+                        <span class="badge rounded-pill px-2 py-1" style="background: #fef3c7; color: #92400e;">
+                            In Progress
+                        </span>
                     </div>
+                    <div class="fw-semibold text-dark mb-1">VPN &amp; Office Network Access</div>
+                    <p class="text-secondary small mb-3">
+                        Routed from IT Support &rarr; Core Helpdesk &rarr; Assigned Agent with real-time status tracking.
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="sd-auth-chip"><i class="bi bi-check2-circle"></i> Raise</span>
+                        <span class="sd-auth-chip"><i class="bi bi-diagram-3"></i> Assign</span>
+                        <span class="sd-auth-chip"><i class="bi bi-shield-check"></i> Resolve</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="fw-bold mb-1" style="color: #102820;">
+                        One Workspace for Every Office Request
+                    </h4>
+                    <p class="small mb-0" style="color: #3f5c4e;">
+                        Built for organizations, managers, support agents, and customers.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Right Sign-In Form -->
+            <div class="col-12 col-lg-6 bg-white">
+                <div class="p-4 p-md-5 d-flex flex-column justify-content-center h-100">
+                    {% if error %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="bi bi-exclamation-circle me-2"></i>
+                            {{ error }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endif %}
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
 
                     <div class="mb-4">
-                        <label for="password" class="form-label fw-semibold text-dark">Password</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light text-secondary">
-                                <i class="bi bi-lock"></i>
-                            </span>
-                            <input type="password"
-                                   class="form-control form-control-lg"
-                                   id="password"
-                                   name="password"
-                                   placeholder="Enter your password"
-                                   required>
+                        <div class="d-flex align-items-center gap-3 mb-3 d-lg-none">
+                            <img src="{% static 'img/Servicedesk.png' %}"
+                                 alt="ServiceDesk Logo"
+                                 class="rounded-3 border p-1 bg-light"
+                                 style="width: 48px; height: 48px; object-fit: contain;">
+                            <span class="fw-bold fs-5" style="color: #102820;">ServiceDesk</span>
                         </div>
+                        <h3 class="fw-bold mb-1" style="color: #102820;">Welcome Back</h3>
+                        <p class="text-secondary small mb-0">Sign in with your organization account to continue</p>
                     </div>
 
-                    <div class="d-grid">
-                        <button type="submit" class="btn btn-primary btn-lg fw-semibold">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>
-                            Sign In to ServiceDesk
-                        </button>
-                    </div>
-                </form>
+                    <form method="post">
+                        {% csrf_token %}
 
-                <div class="text-center text-secondary small mt-4 pt-3 border-top">
-                    <i class="bi bi-shield-check text-success me-1"></i>
-                    Role-based access for Admins, Managers, Agents &amp; Customers
+                        <div class="mb-3">
+                            <label for="email" class="form-label fw-semibold text-dark">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-secondary">
+                                    <i class="bi bi-envelope"></i>
+                                </span>
+                                <input type="email"
+                                       class="form-control form-control-lg"
+                                       id="email"
+                                       name="email"
+                                       placeholder="name@company.com"
+                                       required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label fw-semibold text-dark">Password</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-secondary">
+                                    <i class="bi bi-lock"></i>
+                                </span>
+                                <input type="password"
+                                       class="form-control form-control-lg"
+                                       id="password"
+                                       name="password"
+                                       placeholder="Enter your password"
+                                       required>
+                            </div>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+                                <i class="bi bi-box-arrow-in-right me-2"></i>
+                                Sign In to ServiceDesk
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center text-secondary small mt-4 pt-3 border-top">
+                        <i class="bi bi-shield-check me-1" style="color: #2d6a4f;"></i>
+                        Role-based access for Admins, Managers, Agents &amp; Customers
+                    </div>
                 </div>
             </div>
         </div>

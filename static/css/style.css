@@ -4,17 +4,18 @@
 ========================================================= */
 
 :root {
-    --sd-sidebar-bg: #0f172a;
-    --sd-sidebar-border: rgba(255, 255, 255, 0.08);
-    --sd-sidebar-text: #cbd5e1;
-    --sd-sidebar-muted: #94a3b8;
-    --sd-accent: #4f46e5;
-    --sd-accent-2: #7c3aed;
-    --sd-canvas: #f4f6fb;
+    --sd-sidebar-bg: #102820;
+    --sd-sidebar-border: rgba(255, 255, 255, 0.09);
+    --sd-sidebar-text: #d1e3da;
+    --sd-sidebar-muted: #8fb3a2;
+    --sd-accent: #1b4332;
+    --sd-accent-2: #2d6a4f;
+    --sd-accent-soft: rgba(45, 106, 79, 0.14);
+    --sd-canvas: #f3f7f4;
     --sd-surface: #ffffff;
-    --sd-border: #e2e8f0;
-    --sd-ink: #0f172a;
-    --sd-muted: #64748b;
+    --sd-border: #dce7e0;
+    --sd-ink: #0f241c;
+    --sd-muted: #556b61;
 }
 
 * {
@@ -28,6 +29,11 @@ html {
 body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: var(--sd-canvas);
+    background-image:
+        radial-gradient(circle at 85% 12%, rgba(45, 106, 79, 0.10) 0%, transparent 42%),
+        radial-gradient(circle at 12% 88%, rgba(27, 67, 50, 0.08) 0%, transparent 44%),
+        radial-gradient(rgba(27, 67, 50, 0.08) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 22px 22px;
     color: var(--sd-ink);
     min-height: 100vh;
     margin: 0;
@@ -72,13 +78,13 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 10px;
-    background: linear-gradient(135deg, var(--sd-accent), var(--sd-accent-2));
+    background: linear-gradient(135deg, #2d6a4f, #40916c);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     color: #ffffff;
     font-size: 1.1rem;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+    box-shadow: 0 4px 12px rgba(27, 67, 50, 0.35);
 }
 
 .sd-nav-section {
@@ -123,10 +129,10 @@ body {
 }
 
 .sd-nav-link.active {
-    background: linear-gradient(135deg, var(--sd-accent), var(--sd-accent-2));
+    background: linear-gradient(135deg, #2d6a4f, #40916c);
     color: #ffffff;
     font-weight: 600;
-    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+    box-shadow: 0 4px 14px rgba(27, 67, 50, 0.38);
 }
 
 .sd-sidebar-footer {
@@ -146,9 +152,9 @@ body {
     width: 36px;
     height: 36px;
     border-radius: 9px;
-    background: rgba(99, 102, 241, 0.22);
-    border: 1px solid rgba(129, 140, 248, 0.35);
-    color: #c7d2fe;
+    background: rgba(116, 198, 157, 0.18);
+    border: 1px solid rgba(149, 213, 178, 0.35);
+    color: #b7e4c7;
     font-weight: 700;
     font-size: 0.85rem;
     display: inline-flex;
@@ -165,7 +171,7 @@ body {
 }
 
 .sd-user-role {
-    color: #a5b4fc;
+    color: #95d5b2;
     font-size: 0.72rem;
     font-weight: 600;
 }
@@ -225,8 +231,19 @@ body {
 }
 
 .btn-primary:hover {
-    background: linear-gradient(135deg, #4338ca, #6d28d9);
-    border-color: #4338ca;
+    background: linear-gradient(135deg, #143326, #245741);
+    border-color: #143326;
+}
+
+.btn-outline-primary {
+    color: var(--sd-accent);
+    border-color: #74a58e;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--sd-accent);
+    border-color: var(--sd-accent);
+    color: #ffffff;
 }
 
 .sd-kpi-card {
@@ -294,12 +311,72 @@ body {
     appearance: none;
 }
 
-/* ---------- UNAUTHENTICATED SHELL ---------- */
+/* ---------- UNAUTHENTICATED SHELL & SPLIT AUTH ---------- */
 
 .sd-public-nav {
-    background: #0f172a;
+    background: #102820;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     padding: 12px 24px;
+}
+
+.sd-auth-card {
+    max-width: 940px;
+    margin: 0 auto;
+    border-radius: 22px !important;
+    overflow: hidden;
+    border: 1px solid var(--sd-border) !important;
+    box-shadow: 0 20px 50px rgba(16, 40, 32, 0.10) !important;
+}
+
+.sd-auth-visual {
+    position: relative;
+    background-color: #eef5f0;
+    background-image:
+        radial-gradient(circle at 50% 48%, rgba(27, 67, 50, 0.22) 0%, rgba(45, 106, 79, 0.08) 32%, transparent 62%),
+        radial-gradient(rgba(16, 40, 32, 0.24) 1.25px, transparent 1.25px);
+    background-size: 100% 100%, 10px 10px;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 460px;
+    border-right: 1px solid var(--sd-border);
+    overflow: hidden;
+}
+
+.sd-auth-visual::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 18%, rgba(238, 245, 240, 0.85) 75%);
+    pointer-events: none;
+}
+
+.sd-auth-visual > * {
+    position: relative;
+    z-index: 1;
+}
+
+.sd-auth-preview {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #d5e3da;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 18px 36px rgba(16, 40, 32, 0.12);
+    backdrop-filter: blur(8px);
+}
+
+.sd-auth-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #edf5f0;
+    color: #1b4332;
+    border: 1px solid #cde0d4;
 }
 
 /* ---------- RESPONSIVE SIDEBAR ---------- */

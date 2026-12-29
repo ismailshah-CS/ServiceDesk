@@ -29,6 +29,7 @@ def login(request):
 @login_required
 def logout(request):
     auth_logout(request)
+    messages.info(request, "You have been signed out.")
     return redirect("login")
 
 
