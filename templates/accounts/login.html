@@ -10,32 +10,29 @@
             <!-- Left English-Green Halftone Graphic Showcase -->
             <div class="col-12 col-lg-6 sd-auth-visual d-none d-lg-flex">
                 <div class="d-flex align-items-center gap-2">
-                    <span class="sd-brand-icon" style="width: 30px; height: 30px; font-size: 0.95rem;">
-                        <i class="bi bi-headset"></i>
-                    </span>
+                    <img src="{% static 'img/Servicedesk.png' %}"
+                         alt="ServiceDesk Logo"
+                         class="rounded-3 bg-white p-1 border"
+                         style="width: 34px; height: 34px; object-fit: contain;">
                     <span class="fw-bold text-uppercase small" style="letter-spacing: 0.08em; color: #1b4332;">
                         ServiceDesk ITSM
                     </span>
                 </div>
 
-                <!-- Floating Preview Card -->
-                <div class="sd-auth-preview my-4">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="badge rounded-pill px-3 py-2" style="background: #e6f2ec; color: #1b4332;">
-                            <i class="bi bi-ticket-perforated me-1"></i> TKT-104
-                        </span>
-                        <span class="badge rounded-pill px-2 py-1" style="background: #fef3c7; color: #92400e;">
-                            In Progress
-                        </span>
-                    </div>
-                    <div class="fw-semibold text-dark mb-1">VPN &amp; Office Network Access</div>
+                <!-- Brand Showcase Card (No dummy ticket data) -->
+                <div class="sd-auth-preview my-4 text-center">
+                    <img src="{% static 'img/Servicedesk.png' %}"
+                         alt="ServiceDesk Logo"
+                         class="rounded-4 border bg-light p-2 mb-3"
+                         style="width: 72px; height: 72px; object-fit: contain;">
+                    <div class="fw-bold text-dark fs-5 mb-1">IT Service Management</div>
                     <p class="text-secondary small mb-3">
-                        Routed from IT Support &rarr; Core Helpdesk &rarr; Assigned Agent with real-time status tracking.
+                        Centralized ticketing, team routing, attachments, and SLA tracking in one workspace.
                     </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <span class="sd-auth-chip"><i class="bi bi-check2-circle"></i> Raise</span>
-                        <span class="sd-auth-chip"><i class="bi bi-diagram-3"></i> Assign</span>
-                        <span class="sd-auth-chip"><i class="bi bi-shield-check"></i> Resolve</span>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <span class="sd-auth-chip"><i class="bi bi-diagram-3"></i> Team Routing</span>
+                        <span class="sd-auth-chip"><i class="bi bi-shield-check"></i> Role-Based Access</span>
+                        <span class="sd-auth-chip"><i class="bi bi-activity"></i> Live Status</span>
                     </div>
                 </div>
 
