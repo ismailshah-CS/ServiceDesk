@@ -312,3 +312,84 @@ class TicketViewsTestCase(TestCase):
         with patch("tickets.management.commands.run_notifier.send_desktop_notification") as mock_send:
             call_command("run_notifier", email=self.manager_a.email, once=True)
             mock_send.assert_called_once_with("New Ticket TKT-Alpha Corp-1", "VPN disconnected")
+
+    def test_admin_customer_and_employee_access_points_and_flow(self):
+        # 1. Customer: dashboard, own queue, ticket creation -> view_ticket, blocked from admin/agent actions
+        self.client.force_login(self.customer_a)
+        cust_dash = self.client.get(reverse("dashboard"))
+        self.assertEqual(cust_dash.status_code, 200)
+        self.assertContains(cust_dash, "My Tickets")
+        self.assertContains(cust_dash, reverse("create_tickets"))
+
+        cust_queue = self.client.get(reverse("view_assigned_tickets"))
+        self.assertEqual(cust_queue.status_code, 200)
+        self.assertContains(cust_queue, self.ticket_a.ticket_number)
+
+        res_cust_create = self.client.post(
+            reverse("create_tickets"),
+            {
+                "customer": str(self.customer_a.id),
+                "category": str(self.cat_a.id),
+                "subject": "Keyboard replacement",
+                "description": "Spacebar sticking",
+                "priority": Ticket.Priority.MEDIUM,
+                "filename": "",
+            },
+        )
+        cust_ticket = Ticket.objects.get(subject="Keyboard replacement")
+        self.assertRedirects(res_cust_create, reverse("view_ticket", args=[cust_ticket.id]))
+        self.assertEqual(self.client.get(reverse("home")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("assign_to_agents", args=[cust_ticket.id])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("ticket_comment", args=[cust_ticket.id])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("view_ticket_categories", args=[self.company_a.id])).status_code, 403)
+
+        # 2. Employee (Agent): dashboard, categories, assigned tickets, update without changing status, blocked from admin
+        self.client.force_login(self.agent_a)
+        agent_dash = self.client.get(reverse("dashboard"))
+        self.assertEqual(agent_dash.status_code, 200)
+        self.assertContains(agent_dash, "Assigned Tickets")
+        self.assertContains(agent_dash, reverse("view_ticket_categories", args=[self.company_a.id]))
+
+        self.assertEqual(self.client.get(reverse("home")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("sign_up")).status_code, 403)
+        self.assertEqual(self.client.get(reverse("assign_to_agents", args=[self.ticket_a.id])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("view_ticket_categories", args=[self.company_a.id])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("add_ticket_category", args=[self.company_a.id])).status_code, 403)
+
+        # Agent raises ticket on behalf of customer -> redirects cleanly to assigned queue (not 403)
+        res_agent_create = self.client.post(
+            reverse("create_tickets"),
+            {
+                "customer": str(self.customer_a.id),
+                "category": str(self.cat_a.id),
+                "subject": "Monitor flicker",
+                "description": "DisplayPort cable loose",
+                "priority": Ticket.Priority.LOW,
+                "filename": "",
+            },
+        )
+        self.assertRedirects(res_agent_create, reverse("view_assigned_tickets"))
+
+        # Agent can view and update assigned ticket while keeping existing status
+        self.assertEqual(self.client.get(reverse("ticket_comment", args=[self.ticket_a.id])).status_code, 200)
+        res_comment = self.client.post(
+            reverse("ticket_comment", args=[self.ticket_a.id]),
+            {"status": self.ticket_a.status, "comment": "Checked VPN gateway logs"},
+        )
+        self.assertRedirects(res_comment, reverse("view_assigned_tickets"))
+
+        # 3. Company Admin: full org, team, category, user, queue, and assignment access; blocked from super-admin company add & agent comment
+        self.client.force_login(self.admin_a)
+        admin_dash = self.client.get(reverse("dashboard"))
+        self.assertEqual(admin_dash.status_code, 200)
+        self.assertContains(admin_dash, reverse("home"))
+        self.assertContains(admin_dash, reverse("sign_up"))
+
+        self.assertEqual(self.client.get(reverse("home")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("add_view_teams", args=[self.company_a.id])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("view_ticket_categories", args=[self.company_a.id])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("sign_up")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("assign_to_agents", args=[cust_ticket.id])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("view_ticket", args=[cust_ticket.id])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("ticket_comment", args=[cust_ticket.id])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("add_company")).status_code, 403)

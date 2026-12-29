@@ -24,13 +24,23 @@ The application uses role-based access control to provide different functionalit
 
 ## User Roles
 
-| Role | Responsibilities |
+| Role | Responsibilities | Accessible Pages & Actions |
+|---|---|---|
+| Super Admin | Manage the overall platform and organizations | Organizations (`/organization/home`, add/update/toggle), Create Company Admin, All Tickets |
+| Company Admin | Manage organization structure, users, and support ops | Dashboard, Organizations, Departments, Teams & Members, Categories, Add Users, Support Tickets, Assign Agent |
+| Manager | Coordinate teams, categories, users, and triage | Dashboard, Organization View, Teams & Members, Categories, Add Users, Support Tickets, Assign Agent |
+| Support Agent (Employee) | Work assigned tickets and post status updates | Dashboard, Assigned Tickets, Ticket Details, Post Comment & Status Update, Create Ticket, Categories |
+| Customer | Raise support requests and track resolution | Dashboard, My Tickets, Create Ticket & Attachments, Own Ticket Details & Activity Updates |
+
+## Screenshots
+
+| Landing Page | Sign In (English Green Particles) |
 |---|---|
-| Super Admin | Manage the overall system and organizations |
-| Company Admin | Manage company departments and users |
-| Manager | Manage teams and assign tickets |
-| Agent | Handle assigned tickets and resolve issues |
-| Customer | Create tickets and track their progress |
+| ![Landing Page](docs/screenshots/landing.png) | ![Sign In](docs/screenshots/login.png) |
+
+| Admin Support Queue | Agent Ticket Update | Customer Portal |
+|---|---|---|
+| ![Admin Support Queue](docs/screenshots/admin-queue.png) | ![Agent Ticket Update](docs/screenshots/agent-update.png) | ![Customer Dashboard](docs/screenshots/customer-dashboard.png) |
 
 ## User Flow
 

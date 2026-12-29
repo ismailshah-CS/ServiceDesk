@@ -114,6 +114,16 @@
                                     {% endfor %}
                                    
                                 </select>
+                                {% if not context.categories %}
+                                    <div class="form-text text-danger">
+                                        {% if user.role == "COMPANY_ADMIN" or user.role == "MANAGER" %}
+                                            No ticket categories yet.
+                                            <a href="{% url 'add_ticket_category' context.company.id %}" class="fw-semibold">Add a category</a> first.
+                                        {% else %}
+                                            No ticket categories are configured yet. Please contact your workspace administrator.
+                                        {% endif %}
+                                    </div>
+                                {% endif %}
                             </div>
 
                         </div>

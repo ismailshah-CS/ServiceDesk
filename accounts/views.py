@@ -102,16 +102,16 @@ def sign_up(request):
             company = request.user.company
 
         if company is None:
-            return render(request, "accounts/signup.html", {"context": context, "error": "Please Select Valid Company!"})
+            return render(request, "accounts/signup.html", {"context": context, "error": "Please select a valid organization."})
 
         if role not in allowed_roles:
-            return render(request, "accounts/signup.html", {"context": context, "error": "Invalid Role Selected!"})
+            return render(request, "accounts/signup.html", {"context": context, "error": "Please select a valid user role."})
 
         if not f_name or not l_name:
             return render(
                 request,
                 "accounts/signup.html",
-                {"context": context, "error": "First Name and Last Name are required."},
+                {"context": context, "error": "First name and last name are required."},
             )
 
         if request.user.role == "SUPER_ADMIN":
@@ -122,7 +122,7 @@ def sign_up(request):
                     "accounts/signup.html",
                     {
                         "context": context,
-                        "error": f"{existing_admin.first_name} {existing_admin.last_name} Company Admin Already Exists In {company.name}!",
+                        "error": f"{existing_admin.first_name} {existing_admin.last_name} is already the Company Admin for {company.name}.",
                     },
                 )
             department = None
@@ -131,24 +131,24 @@ def sign_up(request):
             department = Department.objects.filter(id=department_id, company=company, is_active=True).first()
 
         if User.objects.filter(email=email).exists():
-            return render(request, "accounts/signup.html", {"context": context, "error": "Email Is Already Exists!"})
+            return render(request, "accounts/signup.html", {"context": context, "error": "An account with this email already exists."})
 
         try:
             validate_email(email)
         except ValidationError:
-            return render(request, "accounts/signup.html", {"context": context, "error": "Please Enter Valid Email!"})
+            return render(request, "accounts/signup.html", {"context": context, "error": "Please enter a valid email address."})
 
         if User.objects.filter(phone=phone).exists():
-            return render(request, "accounts/signup.html", {"context": context, "error": "Phone Number Is Already Exists!"})
+            return render(request, "accounts/signup.html", {"context": context, "error": "An account with this phone number already exists."})
 
         if len(phone) != 10 or not phone.isdigit():
             return render(
                 request,
                 "accounts/signup.html",
-                {"context": context, "error": "Phone Number Must Be Contain 10 Digits!"},
+                {"context": context, "error": "Phone number must contain exactly 10 digits."},
             )
         if phone[0] not in "6789":
-            return render(request, "accounts/signup.html", {"context": context, "error": "Please Enter Valid Phone Number!"})
+            return render(request, "accounts/signup.html", {"context": context, "error": "Please enter a valid 10-digit phone number."})
 
         try:
             validate_password(password, user=User(email=email, first_name=f_name, last_name=l_name))
@@ -167,7 +167,7 @@ def sign_up(request):
             )
             messages.success(
                 request,
-                f"{f_name.capitalize()} {l_name.capitalize()} Is Now Company Admin Of {company.name}!",
+                f"{f_name.capitalize()} {l_name.capitalize()} added as Company Admin for {company.name}.",
             )
         else:
             User.objects.create_user(
@@ -182,7 +182,7 @@ def sign_up(request):
             )
             messages.success(
                 request,
-                f"{f_name.capitalize()} {l_name.capitalize()} Is Now {role.capitalize()} Of {company.name}!",
+                f"{f_name.capitalize()} {l_name.capitalize()} added to {company.name}.",
             )
 
         return redirect("dashboard")

@@ -111,7 +111,7 @@ def add_ticket_category(request, id):
             return render(
                 request,
                 "tickets/add_ticket_category.html",
-                {"error": f"{name} Category Is Already Exists In {company.name}", "id": id},
+                {"error": f"{name} category already exists in {company.name}.", "id": id},
             )
 
         TicketCategory.objects.create(
@@ -120,7 +120,7 @@ def add_ticket_category(request, id):
             company_id=company,
         )
 
-        messages.success(request, f"{name} Category Added In {company.name} Successfully!")
+        messages.success(request, f"{name} category added for {company.name}.")
         return redirect("view_ticket_categories", id)
     return render(request, "tickets/add_ticket_category.html", {"id": id})
 
@@ -180,7 +180,7 @@ def create_tickets(request):
         for uploaded in files:
             ext = os.path.splitext(uploaded.name)[1].lower()
             if ext not in ALLOWED_ATTACHMENT_EXTS:
-                return render_error("Please Select Valid File/Files!")
+                return render_error("Only PNG, JPG, JPEG, and PDF files are supported.")
             if uploaded.size > MAX_ATTACHMENT_BYTES:
                 return render_error("Each uploaded file must be 5 MB or smaller.")
 
@@ -221,9 +221,11 @@ def create_tickets(request):
 
         messages.success(
             request,
-            f"{ticket_number} Raised of {customer_obj.first_name} {customer_obj.last_name} Successfully!",
+            f"Ticket {ticket_number} created for {customer_obj.get_full_name()}.",
         )
-        return redirect("dashboard")
+        if user.role == "AGENT":
+            return redirect("view_assigned_tickets")
+        return redirect("view_ticket", ticket_obj.id)
 
     return render(request, "tickets/create_tickets.html", {"context": context})
 
@@ -328,7 +330,7 @@ def assign_to_agents(request, id):
             exclude_user=request.user,
         )
 
-        messages.success(request, f"{ticket.ticket_number} Ticket Assigned Successfully To {agent.first_name}")
+        messages.success(request, f"Ticket {ticket.ticket_number} assigned to {agent.get_full_name()}.")
         return redirect("view_assigned_tickets")
 
     return render(request, "tickets/assign_to_agents.html", context)
@@ -422,7 +424,7 @@ def ticket_comment(request, id):
             exclude_user=user,
         )
 
-        messages.success(request, f"Comment Raised Successfully For {ticket.ticket_number}")
+        messages.success(request, f"Update posted for {ticket.ticket_number}.")
         return redirect("view_assigned_tickets")
 
     return render(request, "tickets/ticket_comment.html", {"context": context})

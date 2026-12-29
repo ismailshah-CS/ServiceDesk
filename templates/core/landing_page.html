@@ -255,7 +255,7 @@
 
                     <div class="d-flex flex-wrap gap-4 small fw-semibold" style="color: var(--sd-muted);">
                         <span><i class="bi bi-check2-circle me-1 text-success"></i> Multi-Organization Isolation</span>
-                        <span><i class="bi bi-check2-circle me-1 text-success"></i> 5 Role Levels</span>
+                        <span><i class="bi bi-check2-circle me-1 text-success"></i> Role-Scoped Permissions</span>
                         <span><i class="bi bi-check2-circle me-1 text-success"></i> Attachment &amp; Audit Trail</span>
                     </div>
                 </div>
@@ -304,7 +304,7 @@
                             <div class="col-6">
                                 <div class="sd-surface-card p-3">
                                     <div class="small fw-semibold text-secondary mb-1">Live Queue Filters</div>
-                                    <div class="fw-bold text-dark">Status Pills &amp; Search</div>
+                                    <div class="fw-bold text-dark">Status Tabs &amp; Search</div>
                                 </div>
                             </div>
                             <div class="col-6">
@@ -349,7 +349,7 @@
                         <span class="sd-icon-pill mb-3"><i class="bi bi-shield-lock"></i></span>
                         <h5 class="fw-bold text-dark">Role-Based Access Control</h5>
                         <p class="small mb-0" style="color: var(--sd-muted);">
-                            Every route and ticket action enforces permissions for Super Admins, Company Admins, Managers, Agents, and Customers.
+                            Every workspace view and ticket action enforces clear permissions for Workspace Admins, Managers, Support Agents, and Customers.
                         </p>
                     </div>
                 </div>
@@ -359,7 +359,7 @@
                         <span class="sd-icon-pill mb-3"><i class="bi bi-diagram-3"></i></span>
                         <h5 class="fw-bold text-dark">Cascading Ticket Assignment</h5>
                         <p class="small mb-0" style="color: var(--sd-muted);">
-                            Managers assign tickets seamlessly through dynamic Department &rarr; Team &rarr; Agent dropdowns backed by JSON endpoints.
+                            Managers assign tickets seamlessly through structured Department &rarr; Team &rarr; Agent routing.
                         </p>
                     </div>
                 </div>
@@ -369,7 +369,7 @@
                         <span class="sd-icon-pill mb-3"><i class="bi bi-funnel"></i></span>
                         <h5 class="fw-bold text-dark">Instant Queue Filtering</h5>
                         <p class="small mb-0" style="color: var(--sd-muted);">
-                            Jump straight from dashboard KPI cards or filter by status pills and live search without page reloads.
+                            Jump straight from dashboard KPI cards or filter by status tabs and live search without page reloads.
                         </p>
                     </div>
                 </div>
@@ -533,7 +533,7 @@
                         <span class="fw-bold fs-5 text-white">ServiceDesk</span>
                     </div>
                     <p class="small mb-0 opacity-75">
-                        A Django-based IT Service Management platform designed to organize support queues, team routing, and issue resolution.
+                        An enterprise IT Service Management platform built to organize support queues, team routing, and issue resolution.
                     </p>
                 </div>
 
@@ -543,7 +543,7 @@
                         {% if add %}<li class="mb-2"><i class="bi bi-geo-alt me-2"></i>{{ add }}</li>{% endif %}
                         {% if mob %}<li class="mb-2"><i class="bi bi-telephone me-2"></i>{{ mob }}</li>{% endif %}
                         {% if email %}<li class="mb-2"><i class="bi bi-envelope me-2"></i>{{ email }}</li>{% endif %}
-                        {% if not add and not mob and not email %}<li>Configured via SystemMaster</li>{% endif %}
+                        {% if not add and not mob and not email %}<li><i class="bi bi-envelope me-2"></i>support@servicedesk.local</li>{% endif %}
                     </ul>
                 </div>
 

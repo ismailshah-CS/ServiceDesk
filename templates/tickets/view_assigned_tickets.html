@@ -57,7 +57,9 @@
                         <tr>
                             <th class="ps-4">Ticket</th>
                             <th>Subject</th>
-                            <th>Customer</th>
+                            {% if user.role != "CUSTOMER" %}
+                                <th>Customer</th>
+                            {% endif %}
                             <th>Department</th>
                             <th>Category</th>
                             <th>Priority</th>
@@ -73,7 +75,7 @@
                         {% for i in tickets %}
                         <tr class="ticket-row"
                             data-status="{{ i.status }}"
-                            data-search="{{ i.ticket_number|lower }} {{ i.subject|lower }} {{ i.customer_id.first_name|lower }} {{ i.customer_id.last_name|lower }} {{ i.category_id.name|lower }}">
+                            data-search="{{ i.ticket_number|lower }} {{ i.subject|lower }} {{ i.customer_id.first_name|lower }} {{ i.customer_id.last_name|lower }} {{ i.category_id.name|lower }} {% if i.department_id %}{{ i.department_id.name|lower }}{% endif %} {% if i.assigned_agent_id %}{{ i.assigned_agent_id.first_name|lower }} {{ i.assigned_agent_id.last_name|lower }}{% endif %}">
                             <td class="ps-4 fw-semibold text-nowrap">
                                 <a href="{% url 'view_ticket' i.id %}" class="text-decoration-none text-primary">
                                     {{ i.ticket_number }}
@@ -84,9 +86,11 @@
                                 <div class="text-truncate text-dark">{{ i.subject }}</div>
                             </td>
 
+                            {% if user.role != "CUSTOMER" %}
                             <td class="text-nowrap">
                                 {{ i.customer_id.first_name }} {{ i.customer_id.last_name }}
                             </td>
+                            {% endif %}
 
                             <td class="text-nowrap">
                                 {% if i.department_id %}
@@ -176,12 +180,20 @@
                         </tr>
                         {% empty %}
                         <tr id="emptyTicketsRow">
-                            <td colspan="{% if user.role != 'AGENT' and user.role != 'CUSTOMER' %}9{% else %}8{% endif %}"
+                            <td colspan="{% if user.role == 'CUSTOMER' %}7{% elif user.role == 'AGENT' %}8{% else %}9{% endif %}"
                                 class="text-center py-5 text-secondary">
                                 No tickets in this queue yet.
                             </td>
                         </tr>
                         {% endfor %}
+                        {% if tickets %}
+                        <tr id="noMatchTicketsRow" style="display: none;">
+                            <td colspan="{% if user.role == 'CUSTOMER' %}7{% elif user.role == 'AGENT' %}8{% else %}9{% endif %}"
+                                class="text-center py-5 text-secondary">
+                                No tickets match the selected filter.
+                            </td>
+                        </tr>
+                        {% endif %}
                     </tbody>
                 </table>
             </div>
@@ -195,6 +207,7 @@
         const searchInput = document.getElementById('ticketSearchInput');
         const rows = document.querySelectorAll('#ticketsTable tbody tr.ticket-row');
         const countEl = document.getElementById('visibleTicketCount');
+        const noMatchRow = document.getElementById('noMatchTicketsRow');
 
         const params = new URLSearchParams(window.location.search);
         let activeStatus = (params.get('status') || 'ALL').toUpperCase();
@@ -214,6 +227,7 @@
             });
 
             if (countEl) countEl.textContent = String(visible);
+            if (noMatchRow) noMatchRow.style.display = visible === 0 ? '' : 'none';
         }
 
         pills.forEach((pill) => {

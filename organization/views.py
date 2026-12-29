@@ -65,17 +65,17 @@ def add_company(request):
         existing_phone = Company.objects.filter(phone=phone).exists()
 
         if existing_email and existing_phone:
-            return render(request, "organization/add_company.html", {"error": "Email and Phone Number Is Already Exists."})
+            return render(request, "organization/add_company.html", {"error": "An organization with this email and phone number already exists."})
         if existing_email:
-            return render(request, "organization/add_company.html", {"error": "Email Is Already Exists."})
+            return render(request, "organization/add_company.html", {"error": "An organization with this email already exists."})
         if existing_phone:
-            return render(request, "organization/add_company.html", {"error": "Phone Number Is Already Exists."})
+            return render(request, "organization/add_company.html", {"error": "An organization with this phone number already exists."})
 
         if not _valid_email(email):
-            return render(request, "organization/add_company.html", {"error": "Please Enter Valid Email!"})
+            return render(request, "organization/add_company.html", {"error": "Please enter a valid email address."})
 
         if not _valid_phone(phone):
-            return render(request, "organization/add_company.html", {"error": "Please Enter Valid 10-Digit Phone Number!"})
+            return render(request, "organization/add_company.html", {"error": "Please enter a valid 10-digit phone number."})
 
         Company.objects.create(
             name=name,
@@ -116,33 +116,33 @@ def update_company(request, id):
             return render(
                 request,
                 "organization/update_company.html",
-                {"company": company, "error": "Email and Phone Number Is Already Exists."},
+                {"company": company, "error": "An organization with this email and phone number already exists."},
             )
         if existing_email:
             return render(
                 request,
                 "organization/update_company.html",
-                {"company": company, "error": "Email Is Already Exists."},
+                {"company": company, "error": "An organization with this email already exists."},
             )
         if existing_phone:
             return render(
                 request,
                 "organization/update_company.html",
-                {"company": company, "error": "Phone Number Is Already Exists."},
+                {"company": company, "error": "An organization with this phone number already exists."},
             )
 
         if not _valid_email(email):
             return render(
                 request,
                 "organization/update_company.html",
-                {"company": company, "error": "Please Enter Valid Email!"},
+                {"company": company, "error": "Please enter a valid email address."},
             )
 
         if not _valid_phone(phone):
             return render(
                 request,
                 "organization/update_company.html",
-                {"company": company, "error": "Please Enter Valid 10-Digit Phone Number!"},
+                {"company": company, "error": "Please enter a valid 10-digit phone number."},
             )
 
         company.name = name
@@ -270,7 +270,10 @@ def add_view_teams(request, id):
     if user.role not in {"SUPER_ADMIN", "COMPANY_ADMIN", "MANAGER"}:
         return HttpResponseForbidden("You do not have permission to manage teams.")
 
-    departments_prefetch = Prefetch("departments", queryset=Department.objects.filter(is_active=True))
+    departments_prefetch = Prefetch(
+        "departments",
+        queryset=Department.objects.filter(is_active=True).prefetch_related("teams__team_member_ship__user"),
+    )
     company = get_object_or_404(Company.objects.prefetch_related(departments_prefetch), id=id)
     if not _can_access_company(user, company):
         return HttpResponseForbidden("You cannot access teams of another organization.")
@@ -344,7 +347,7 @@ def add_team_member(request, id):
                 "organization/team_members.html",
                 {
                     "context": context,
-                    "error": f"{member.first_name} {member.last_name} Is Already Member Of {existing_user.team.name}",
+                    "error": f"{member.get_full_name()} is already a member of {existing_user.team.name}.",
                 },
             )
 
@@ -354,7 +357,7 @@ def add_team_member(request, id):
             designation=designation,
         )
 
-        messages.success(request, f"{member.first_name} {member.last_name} Is Now Member Of {team.name}")
+        messages.success(request, f"{member.get_full_name()} added to {team.name}.")
         return redirect("add_view_teams", company.id)
 
     return render(request, "organization/team_members.html", {"context": context})
