@@ -7,51 +7,32 @@
 <div class="py-4 py-lg-5">
     <div class="card sd-auth-card border-0">
         <div class="row g-0">
-            <!-- Left English-Green Halftone Graphic Showcase -->
-            <div class="col-12 col-lg-6 sd-auth-visual d-none d-lg-flex">
+            <!-- Left Clean English Green Brand Panel -->
+            <div class="col-12 col-lg-5 sd-auth-visual d-none d-lg-flex">
                 <div class="d-flex align-items-center gap-2">
-                    <img src="{% static 'img/Servicedesk.png' %}"
-                         alt="ServiceDesk Logo"
-                         class="rounded-3 bg-white p-1 border"
-                         style="width: 34px; height: 34px; object-fit: contain;">
-                    <span class="fw-bold text-uppercase small" style="letter-spacing: 0.08em; color: #1b4332;">
-                        ServiceDesk ITSM
+                    <span class="bg-white rounded-2 p-1 d-inline-flex">
+                        <img src="{% static 'img/Servicedesk.png' %}"
+                             alt="ServiceDesk"
+                             style="width: 24px; height: 24px; object-fit: contain;">
                     </span>
-                </div>
-
-                <!-- Brand Showcase Card (No dummy ticket data) -->
-                <div class="sd-auth-preview my-4 text-center">
-                    <img src="{% static 'img/Servicedesk.png' %}"
-                         alt="ServiceDesk Logo"
-                         class="rounded-4 border bg-light p-2 mb-3"
-                         style="width: 72px; height: 72px; object-fit: contain;">
-                    <div class="fw-bold text-dark fs-5 mb-1">IT Service Management</div>
-                    <p class="text-secondary small mb-3">
-                        Centralized ticketing, team routing, attachments, and SLA tracking in one workspace.
-                    </p>
-                    <div class="d-flex flex-wrap justify-content-center gap-2">
-                        <span class="sd-auth-chip"><i class="bi bi-diagram-3"></i> Team Routing</span>
-                        <span class="sd-auth-chip"><i class="bi bi-shield-check"></i> Role-Based Access</span>
-                        <span class="sd-auth-chip"><i class="bi bi-activity"></i> Live Status</span>
-                    </div>
+                    <span class="fw-bold text-white">ServiceDesk</span>
                 </div>
 
                 <div>
-                    <h4 class="fw-bold mb-1" style="color: #102820;">
-                        One Workspace for Every Office Request
+                    <h4 class="fw-bold text-white mb-2">
+                        IT Support, Organized.
                     </h4>
-                    <p class="small mb-0" style="color: #3f5c4e;">
-                        Built for organizations, managers, support agents, and customers.
+                    <p class="small mb-0" style="color: #b7cbc1;">
+                        Track service requests, route tickets to teams, and resolve issues across your organization.
                     </p>
                 </div>
             </div>
 
             <!-- Right Sign-In Form -->
-            <div class="col-12 col-lg-6 bg-white">
+            <div class="col-12 col-lg-7 bg-white">
                 <div class="p-4 p-md-5 d-flex flex-column justify-content-center h-100">
                     {% if error %}
                         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                            <i class="bi bi-exclamation-circle me-2"></i>
                             {{ error }}
                             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                         </div>
@@ -67,62 +48,39 @@
                     {% endif %}
 
                     <div class="mb-4">
-                        <div class="d-flex align-items-center gap-3 mb-3 d-lg-none">
-                            <img src="{% static 'img/Servicedesk.png' %}"
-                                 alt="ServiceDesk Logo"
-                                 class="rounded-3 border p-1 bg-light"
-                                 style="width: 48px; height: 48px; object-fit: contain;">
-                            <span class="fw-bold fs-5" style="color: #102820;">ServiceDesk</span>
-                        </div>
-                        <h3 class="fw-bold mb-1" style="color: #102820;">Welcome Back</h3>
-                        <p class="text-secondary small mb-0">Sign in with your organization account to continue</p>
+                        <h4 class="fw-bold text-dark mb-1">Sign in</h4>
+                        <p class="text-secondary small mb-0">Enter your work email and password to continue</p>
                     </div>
 
                     <form method="post">
                         {% csrf_token %}
 
                         <div class="mb-3">
-                            <label for="email" class="form-label fw-semibold text-dark">Email Address</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light text-secondary">
-                                    <i class="bi bi-envelope"></i>
-                                </span>
-                                <input type="email"
-                                       class="form-control form-control-lg"
-                                       id="email"
-                                       name="email"
-                                       placeholder="name@company.com"
-                                       required>
-                            </div>
+                            <label for="email" class="form-label fw-semibold text-dark small">Email</label>
+                            <input type="email"
+                                   class="form-control"
+                                   id="email"
+                                   name="email"
+                                   placeholder="name@company.com"
+                                   required>
                         </div>
 
                         <div class="mb-4">
-                            <label for="password" class="form-label fw-semibold text-dark">Password</label>
-                            <div class="input-group">
-                                <span class="input-group-text bg-light text-secondary">
-                                    <i class="bi bi-lock"></i>
-                                </span>
-                                <input type="password"
-                                       class="form-control form-control-lg"
-                                       id="password"
-                                       name="password"
-                                       placeholder="Enter your password"
-                                       required>
-                            </div>
+                            <label for="password" class="form-label fw-semibold text-dark small">Password</label>
+                            <input type="password"
+                                   class="form-control"
+                                   id="password"
+                                   name="password"
+                                   placeholder="Enter your password"
+                                   required>
                         </div>
 
                         <div class="d-grid">
-                            <button type="submit" class="btn btn-primary btn-lg fw-semibold">
-                                <i class="bi bi-box-arrow-in-right me-2"></i>
-                                Sign In to ServiceDesk
+                            <button type="submit" class="btn btn-primary fw-semibold py-2">
+                                Sign in
                             </button>
                         </div>
                     </form>
-
-                    <div class="text-center text-secondary small mt-4 pt-3 border-top">
-                        <i class="bi bi-shield-check me-1" style="color: #2d6a4f;"></i>
-                        Role-based access for Admins, Managers, Agents &amp; Customers
-                    </div>
                 </div>
             </div>
         </div>

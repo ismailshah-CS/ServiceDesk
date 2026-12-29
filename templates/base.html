@@ -37,8 +37,6 @@
             </a>
 
             <div class="sd-nav-section">
-                <div class="sd-nav-label">Workspace</div>
-
                 <a href="{% url 'dashboard' %}"
                    class="sd-nav-link {% if url_name == 'dashboard' %}active{% endif %}">
                     <i class="bi bi-grid"></i>
@@ -49,7 +47,7 @@
                    class="sd-nav-link {% if url_name == 'view_assigned_tickets' or url_name == 'view_ticket' or url_name == 'assign_to_agents' or url_name == 'ticket_comment' %}active{% endif %}">
                     <i class="bi bi-ticket-perforated"></i>
                     <span>
-                        {% if request.user.role == 'CUSTOMER' %}My Tickets{% elif request.user.role == 'AGENT' %}Assigned Tickets{% else %}All Tickets{% endif %}
+                        {% if request.user.role == 'CUSTOMER' %}My Tickets{% elif request.user.role == 'AGENT' %}Assigned Tickets{% else %}Tickets{% endif %}
                     </span>
                 </a>
 
@@ -62,7 +60,7 @@
                 {% endif %}
 
                 {% if request.user.role in 'SUPER_ADMIN,COMPANY_ADMIN,MANAGER' %}
-                <div class="sd-nav-label mt-3">Administration</div>
+                <div class="sd-nav-divider"></div>
 
                 <a href="{% url 'home' %}"
                    class="sd-nav-link {% if url_name == 'home' or url_name == 'add_company' or url_name == 'update_company' or url_name == 'add_department' or url_name == 'update_department' or url_name == 'add_view_teams' or url_name == 'add_team_member' %}active{% endif %}">
@@ -158,7 +156,7 @@
                             <div class="px-3 py-2 border-top bg-light d-flex justify-content-between align-items-center">
                                 <span class="text-secondary" style="font-size: 0.72rem;" id="sdDesktopStatus">Desktop alerts</span>
                                 <button type="button"
-                                        class="btn btn-outline-primary btn-sm py-0 px-2 fw-semibold"
+                                        class="btn btn-outline-secondary btn-sm py-0 px-2 fw-semibold"
                                         id="sdEnableDesktopAlerts"
                                         style="font-size: 0.72rem;">
                                     Enable
