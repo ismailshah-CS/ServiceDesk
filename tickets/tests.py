@@ -1,5 +1,7 @@
 import tempfile
+from unittest.mock import patch
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -298,3 +300,15 @@ class TicketViewsTestCase(TestCase):
         self.assertEqual(self.client.post(reverse("mark_all_notifications_read")).status_code, 200)
         self.assertEqual(self.client.get(reverse("notifications_feed")).json()["unread_count"], 0)
         self.assertEqual(Notification.objects.filter(recipient=self.agent_a, is_read=False).count(), 0)
+
+    def test_run_notifier_command_dispatches_os_alerts_for_unread_notifications(self):
+        Notification.objects.create(
+            recipient=self.manager_a,
+            ticket=self.ticket_a,
+            title="New Ticket TKT-Alpha Corp-1",
+            message="VPN disconnected",
+            kind=Notification.Kind.CREATED,
+        )
+        with patch("tickets.management.commands.run_notifier.send_desktop_notification") as mock_send:
+            call_command("run_notifier", email=self.manager_a.email, once=True)
+            mock_send.assert_called_once_with("New Ticket TKT-Alpha Corp-1", "VPN disconnected")

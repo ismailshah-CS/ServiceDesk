@@ -187,6 +187,15 @@ Open the application:
 http://127.0.0.1:8000/
 ```
 
+### 8. Desktop & Background Laptop Notifications
+
+1. **In-Browser / Minimized Window / Installed PWA Alerts:** Open the notification bell dropdown in the topbar and click **Enable** next to `Laptop OS alerts` (or install ServiceDesk via Chrome/Edge **Install App** from `/manifest.webmanifest` + `/sw.js`).
+2. **Even When the Browser Is Completely Closed:** Run the zero-dependency background notifier on the laptop alongside the server:
+   ```bash
+   python manage.py run_notifier --email your-email@example.com
+   ```
+   *(Dispatches native Windows tray notifications, macOS `osascript` banners, or Linux `notify-send` alerts for unread tickets.)*
+
 ## Production Deployment (Docker & PaaS)
 
 ### Docker Compose (Recommended)

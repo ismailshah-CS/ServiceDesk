@@ -1,7 +1,9 @@
 import json
 
+from pathlib import Path
+from django.conf import settings
 from django.db import connection
-from django.http import HttpResponseForbidden, JsonResponse
+from django.http import FileResponse, Http404, HttpResponseForbidden, JsonResponse
 from django.shortcuts import render
 from accounts.models import User
 from core.models import SystemMaster
@@ -17,6 +19,24 @@ def landing_page(request):
 def health_check(request):
     connection.ensure_connection()
     return JsonResponse({"status": "ok"})
+
+
+def _serve_static_root_asset(filename, content_type):
+    asset_path = Path(settings.BASE_DIR) / "static" / filename
+    if not asset_path.is_file():
+        raise Http404()
+    return FileResponse(asset_path.open("rb"), content_type=content_type)
+
+
+def service_worker(request):
+    response = _serve_static_root_asset("sw.js", "application/javascript")
+    response["Service-Worker-Allowed"] = "/"
+    response["Cache-Control"] = "no-cache"
+    return response
+
+
+def web_manifest(request):
+    return _serve_static_root_asset("manifest.webmanifest", "application/manifest+json")
 
 
 @login_required
