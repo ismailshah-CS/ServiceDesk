@@ -8,7 +8,7 @@ from django.db import connection
 from django.http import FileResponse, Http404, HttpResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import redirect, render
 
-from accounts.models import ApiToken, User
+from accounts.models import User
 from organization.models import Company, Department, Team
 from tickets.models import Ticket
 from tickets.services import build_analytics_summary, scoped_tickets_for_user
@@ -156,30 +156,3 @@ def export_analytics_csv(request):
             ]
         )
     return response
-
-
-@login_required
-def api_tokens_page(request):
-    """Allow authenticated users to generate and revoke personal REST API Bearer tokens."""
-    new_raw_token = None
-    if request.method == "POST":
-        action = request.POST.get("action")
-        if action == "revoke":
-            token_id = request.POST.get("token_id")
-            ApiToken.objects.filter(id=token_id, user=request.user).update(is_active=False)
-            messages.info(request, "API token revoked.")
-            return redirect("api_tokens")
-
-        label = (request.POST.get("name") or "Workspace Integration").strip()
-        _, new_raw_token = ApiToken.issue_for_user(request.user, name=label)
-        messages.success(request, "New API token generated. Copy it now—it will only be shown once.")
-
-    tokens = ApiToken.objects.filter(user=request.user).order_by("-created_at")[:20]
-    return render(
-        request,
-        "core/api_tokens.html",
-        {
-            "tokens": tokens,
-            "new_raw_token": new_raw_token,
-        },
-    )

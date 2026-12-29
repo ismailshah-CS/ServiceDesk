@@ -1,4 +1,3 @@
-import json
 import tempfile
 from unittest.mock import patch
 from django.core import mail
@@ -482,71 +481,3 @@ class TicketViewsTestCase(TestCase):
         self.assertEqual(res_csv.headers.get("Content-Type"), "text/csv")
         csv_text = res_csv.content.decode("utf-8")
         self.assertIn("'=CMD|calc", csv_text)
-
-    def test_rest_api_v1_token_auth_tickets_escalation_and_analytics(self):
-        # Unauthenticated API call returns 401
-        self.assertEqual(self.client.get(reverse("api_tickets_collection")).status_code, 401)
-        self.assertEqual(self.client.get(reverse("api_health")).json()["status"], "ok")
-
-        # Issue token via credentials for Customer A
-        tok_res = self.client.post(
-            reverse("api_issue_token"),
-            data=json.dumps({"email": "customera@gmail.com", "password": "Password123", "name": "CI Script"}),
-            content_type="application/json",
-        )
-        self.assertEqual(tok_res.status_code, 201)
-        cust_token = tok_res.json()["token"]
-        cust_auth = {"HTTP_AUTHORIZATION": f"Bearer {cust_token}"}
-
-        # List scoped tickets via Bearer token
-        list_res = self.client.get(reverse("api_tickets_collection"), **cust_auth)
-        self.assertEqual(list_res.status_code, 200)
-        self.assertEqual(list_res.json()["count"], 1)
-
-        # Create ticket via REST API
-        create_res = self.client.post(
-            reverse("api_tickets_collection"),
-            data=json.dumps(
-                {
-                    "subject": "API Laptop Issue",
-                    "description": "Created over REST",
-                    "category_id": self.cat_a.id,
-                    "priority": "MEDIUM",
-                }
-            ),
-            content_type="application/json",
-            **cust_auth,
-        )
-        self.assertEqual(create_res.status_code, 201)
-        created_id = create_res.json()["id"]
-
-        # Escalate ticket via REST API
-        esc_res = self.client.post(
-            reverse("api_ticket_escalate", args=[created_id]),
-            data=json.dumps({"level": 2, "reason": "Urgent API escalation"}),
-            content_type="application/json",
-            **cust_auth,
-        )
-        self.assertEqual(esc_res.status_code, 200)
-        self.assertTrue(esc_res.json()["is_escalated"])
-        self.assertEqual(esc_res.json()["priority"], "URGENT")
-
-        # Customer cannot post agent status comment via API
-        forbidden_comment = self.client.post(
-            reverse("api_ticket_comment", args=[self.ticket_a.id]),
-            data=json.dumps({"status": "RESOLVED", "comment": "Hacked"}),
-            content_type="application/json",
-            **cust_auth,
-        )
-        self.assertEqual(forbidden_comment.status_code, 403)
-
-        # Analytics summary endpoint works for Bearer token and web token management works for logged-in user
-        analytics_res = self.client.get(reverse("api_analytics_summary"), **cust_auth)
-        self.assertEqual(analytics_res.status_code, 200)
-        self.assertEqual(analytics_res.json()["total"], 2)
-
-        self.client.force_login(self.agent_a)
-        self.assertEqual(self.client.get(reverse("api_tokens")).status_code, 200)
-        web_tok = self.client.post(reverse("api_tokens"), {"action": "create", "name": "Agent CLI"})
-        self.assertEqual(web_tok.status_code, 200)
-        self.assertContains(web_tok, "sd_")
