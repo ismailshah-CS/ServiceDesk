@@ -303,6 +303,100 @@ body {
     font-size: 0.9rem;
 }
 
+/* ---------- GOOGLE/MICROSOFT ENTERPRISE POLISH & NOTIFICATIONS ---------- */
+
+h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.02em;
+}
+
+.sd-kpi-card h2 {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--sd-accent-2);
+    box-shadow: 0 0 0 3px rgba(45, 106, 79, 0.16);
+}
+
+.sd-bell-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid var(--sd-border);
+    background: #ffffff;
+    color: var(--sd-ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.sd-bell-btn:hover {
+    background: #f3f7f4;
+    border-color: #bfd3c7;
+}
+
+.sd-notif-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    border: 2px solid #ffffff;
+}
+
+.sd-notif-menu {
+    width: 340px;
+    max-width: 92vw;
+    border-radius: 14px;
+    border: 1px solid var(--sd-border);
+    box-shadow: 0 12px 34px rgba(16, 40, 32, 0.14);
+    overflow: hidden;
+}
+
+.sd-notif-list {
+    max-height: 340px;
+    overflow-y: auto;
+}
+
+.sd-notif-item {
+    display: block;
+    padding: 11px 14px;
+    text-decoration: none;
+    border-bottom: 1px solid #f1f5f9;
+    transition: background-color 0.15s ease;
+}
+
+.sd-notif-item:last-child {
+    border-bottom: none;
+}
+
+.sd-notif-item:hover {
+    background: #f8fbf9;
+}
+
+.sd-notif-item.unread {
+    background: #eff7f2;
+    border-left: 3px solid var(--sd-accent);
+}
+
+.sd-live-toast {
+    border-radius: 12px;
+    border: 1px solid var(--sd-border) !important;
+    overflow: hidden;
+}
+
 .sd-filter-pill {
     border: 1px solid var(--sd-border);
     background: var(--sd-surface);

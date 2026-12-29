@@ -87,3 +87,25 @@ class TicketComment(models.Model):
 
     def __str__(self):
         return f"{self.ticket} - {self.user}"
+
+
+class Notification(models.Model):
+    class Kind(models.TextChoices):
+        CREATED = "CREATED", "Created"
+        ASSIGNED = "ASSIGNED", "Assigned"
+        COMMENTED = "COMMENTED", "Commented"
+        STATUS_CHANGED = "STATUS_CHANGED", "Status Changed"
+
+    recipient = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notifications")
+    ticket = models.ForeignKey(Ticket, on_delete=models.CASCADE, null=True, blank=True, related_name="notifications")
+    title = models.CharField(max_length=150)
+    message = models.CharField(max_length=255)
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.CREATED)
+    is_read = models.BooleanField(default=False, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.recipient} - {self.title}"

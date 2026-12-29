@@ -5,7 +5,7 @@ from django.urls import reverse
 
 from accounts.models import User
 from organization.models import Company, Department, Team, TeamMembership
-from tickets.models import Ticket, TicketAttachment, TicketCategory, TicketComment
+from tickets.models import Notification, Ticket, TicketAttachment, TicketCategory, TicketComment
 
 
 class TicketViewsTestCase(TestCase):
@@ -244,3 +244,57 @@ class TicketViewsTestCase(TestCase):
                     self.assertNotIn("..", dl.headers.get("Content-Disposition", ""))
                 finally:
                     dl.close()
+
+    def test_realtime_notifications_lifecycle_and_recipient_isolation(self):
+        self.client.force_login(self.customer_a)
+        res_create = self.client.post(
+            reverse("create_tickets"),
+            {
+                "customer": str(self.customer_a.id),
+                "category": str(self.cat_a.id),
+                "subject": "Email sync error",
+                "description": "Outlook fails to sync",
+                "priority": Ticket.Priority.HIGH,
+                "filename": "",
+            },
+        )
+        self.assertEqual(res_create.status_code, 302)
+        new_ticket = Ticket.objects.get(subject="Email sync error")
+
+        # Admin & Manager receive notification; customer (the actor) does not
+        self.client.force_login(self.manager_a)
+        feed = self.client.get(reverse("notifications_feed"))
+        self.assertEqual(feed.status_code, 200)
+        data = feed.json()
+        self.assertEqual(data["unread_count"], 1)
+        notif_id = data["notifications"][0]["id"]
+        self.assertIn(new_ticket.ticket_number, data["notifications"][0]["title"])
+
+        # Customer B cannot mark Manager A's notification read
+        self.client.force_login(self.customer_b)
+        self.assertEqual(
+            self.client.post(reverse("mark_notification_read", args=[notif_id])).status_code,
+            404,
+        )
+
+        # Assigning ticket notifies assigned agent
+        self.client.force_login(self.manager_a)
+        res_assign = self.client.post(
+            reverse("assign_to_agents", args=[new_ticket.id]),
+            {
+                "department": str(self.dept_a.id),
+                "team": str(self.team_a.id),
+                "agent": str(self.agent_a.id),
+                "priority": Ticket.Priority.URGENT,
+            },
+        )
+        self.assertEqual(res_assign.status_code, 302)
+
+        self.client.force_login(self.agent_a)
+        agent_feed = self.client.get(reverse("notifications_feed")).json()
+        self.assertEqual(agent_feed["unread_count"], 1)
+
+        # Mark all read for agent
+        self.assertEqual(self.client.post(reverse("mark_all_notifications_read")).status_code, 200)
+        self.assertEqual(self.client.get(reverse("notifications_feed")).json()["unread_count"], 0)
+        self.assertEqual(Notification.objects.filter(recipient=self.agent_a, is_read=False).count(), 0)

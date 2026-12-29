@@ -1,6 +1,7 @@
 import json
 
-from django.http import HttpResponseForbidden
+from django.db import connection
+from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import render
 from accounts.models import User
 from core.models import SystemMaster
@@ -11,6 +12,11 @@ from django.contrib.auth.decorators import login_required
 
 def landing_page(request):
     return render(request,"core/landing_page.html")
+
+
+def health_check(request):
+    connection.ensure_connection()
+    return JsonResponse({"status": "ok"})
 
 
 @login_required

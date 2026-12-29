@@ -5,6 +5,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <title>{% block title %}ServiceDesk{% endblock %}</title>
     <link rel="icon" type="image/png" href="{% static 'img/Servicedesk.png' %}">
 
@@ -124,6 +125,37 @@
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
+                    <!-- Real-Time Notification Bell -->
+                    <div class="dropdown">
+                        <button type="button"
+                                class="btn sd-bell-btn position-relative"
+                                id="sdNotifToggle"
+                                data-bs-toggle="dropdown"
+                                data-bs-auto-close="outside"
+                                aria-expanded="false"
+                                aria-label="Notifications">
+                            <i class="bi bi-bell"></i>
+                            <span class="sd-notif-badge d-none" id="sdNotifBadge">0</span>
+                        </button>
+
+                        <div class="dropdown-menu dropdown-menu-end sd-notif-menu p-0" aria-labelledby="sdNotifToggle">
+                            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+                                <span class="fw-bold small text-dark">Notifications</span>
+                                <button type="button"
+                                        class="btn btn-link btn-sm text-decoration-none p-0 fw-semibold"
+                                        id="sdMarkAllRead"
+                                        style="color: #1b4332; font-size: 0.78rem;">
+                                    Mark all read
+                                </button>
+                            </div>
+                            <div id="sdNotifList" class="sd-notif-list">
+                                <div class="text-center text-secondary small py-4 px-3">
+                                    No notifications yet.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     {% if request.user.role != 'SUPER_ADMIN' %}
                     <a href="{% url 'create_tickets' %}" class="btn btn-primary btn-sm fw-semibold px-3 py-2">
                         <i class="bi bi-plus-lg me-1"></i>
@@ -153,6 +185,9 @@
     </div>
     {% endwith %}
 
+    <!-- Live Toast Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="sdToastContainer" style="z-index: 1080;"></div>
+
     <script>
         function toggleSidebar(open) {
             const sidebar = document.getElementById('sdSidebar');
@@ -161,6 +196,144 @@
             sidebar.classList.toggle('open', open);
             backdrop.classList.toggle('show', open);
         }
+
+        (function initRealTimeNotifications() {
+            const feedUrl = "{% url 'notifications_feed' %}";
+            const readAllUrl = "{% url 'mark_all_notifications_read' %}";
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            const badgeEl = document.getElementById('sdNotifBadge');
+            const listEl = document.getElementById('sdNotifList');
+            const markAllBtn = document.getElementById('sdMarkAllRead');
+            const toastContainer = document.getElementById('sdToastContainer');
+            if (!badgeEl || !listEl) return;
+
+            let knownTopId = null;
+            let initialized = false;
+
+            function postJson(url) {
+                return fetch(url, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrfToken },
+                    credentials: 'same-origin'
+                });
+            }
+
+            function showToast(item) {
+                if (!toastContainer || typeof bootstrap === 'undefined') return;
+                const toastEl = document.createElement('div');
+                toastEl.className = 'toast sd-live-toast border-0 shadow';
+                toastEl.setAttribute('role', 'status');
+
+                const header = document.createElement('div');
+                header.className = 'toast-header bg-white border-bottom';
+                const dot = document.createElement('span');
+                dot.className = 'rounded-circle me-2';
+                dot.style.cssText = 'width:8px;height:8px;background:#1b4332;display:inline-block;';
+                const title = document.createElement('strong');
+                title.className = 'me-auto text-dark';
+                title.textContent = item.title;
+                const time = document.createElement('small');
+                time.className = 'text-secondary';
+                time.textContent = 'Just now';
+                const closeBtn = document.createElement('button');
+                closeBtn.type = 'button';
+                closeBtn.className = 'btn-close';
+                closeBtn.setAttribute('data-bs-dismiss', 'toast');
+                header.append(dot, title, time, closeBtn);
+
+                const body = document.createElement('a');
+                body.href = item.ticket_url;
+                body.className = 'toast-body d-block text-decoration-none text-secondary small';
+                body.textContent = item.message;
+
+                toastEl.append(header, body);
+                toastContainer.appendChild(toastEl);
+                const toast = new bootstrap.Toast(toastEl, { delay: 5000 });
+                toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+                toast.show();
+            }
+
+            function renderFeed(data) {
+                const count = Number(data.unread_count || 0);
+                badgeEl.textContent = count > 99 ? '99+' : String(count);
+                badgeEl.classList.toggle('d-none', count === 0);
+
+                const items = Array.isArray(data.notifications) ? data.notifications : [];
+                listEl.replaceChildren();
+                if (items.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'text-center text-secondary small py-4 px-3';
+                    empty.textContent = 'You are all caught up.';
+                    listEl.appendChild(empty);
+                    return;
+                }
+
+                for (const item of items) {
+                    const row = document.createElement('a');
+                    row.href = item.ticket_url;
+                    row.className = 'sd-notif-item ' + (item.is_read ? '' : 'unread');
+
+                    const top = document.createElement('div');
+                    top.className = 'd-flex justify-content-between align-items-center gap-2';
+                    const title = document.createElement('span');
+                    title.className = 'fw-semibold text-dark small text-truncate';
+                    title.textContent = item.title;
+                    const age = document.createElement('span');
+                    age.className = 'text-secondary flex-shrink-0';
+                    age.style.fontSize = '0.7rem';
+                    age.textContent = item.time_ago;
+                    top.append(title, age);
+
+                    const msg = document.createElement('div');
+                    msg.className = 'text-secondary small text-truncate mt-1';
+                    msg.textContent = item.message;
+
+                    row.append(top, msg);
+                    row.addEventListener('click', (e) => {
+                        if (!item.is_read) {
+                            e.preventDefault();
+                            postJson(`/tickets/notifications/${item.id}/read/`).finally(() => {
+                                window.location.href = item.ticket_url;
+                            });
+                        }
+                    });
+                    listEl.appendChild(row);
+                }
+
+                const newestUnread = items.find((x) => !x.is_read);
+                if (initialized && newestUnread && newestUnread.id !== knownTopId) {
+                    showToast(newestUnread);
+                }
+                if (items.length > 0) {
+                    knownTopId = items[0].id;
+                }
+                initialized = true;
+            }
+
+            function poll() {
+                if (document.hidden) return;
+                fetch(feedUrl, { credentials: 'same-origin' })
+                    .then((res) => (res.ok ? res.json() : null))
+                    .then((data) => {
+                        if (data) renderFeed(data);
+                    })
+                    .catch(() => {});
+            }
+
+            if (markAllBtn) {
+                markAllBtn.addEventListener('click', () => {
+                    postJson(readAllUrl).then(() => poll());
+                });
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) poll();
+            });
+
+            poll();
+            setInterval(poll, 5000);
+        })();
     </script>
 {% else %}
     <nav class="navbar navbar-dark sd-public-nav">

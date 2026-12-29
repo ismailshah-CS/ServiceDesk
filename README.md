@@ -18,8 +18,9 @@ The application uses role-based access control to provide different functionalit
 - **Priority Management:** Manage ticket priorities.
 - **Status Tracking:** Track tickets through different stages of resolution.
 - **Ticket Comments:** Maintain communication and updates on tickets.
-- **File Attachments:** Upload and manage ticket-related attachments.
-- **Dashboard:** View ticket statistics and relevant information.
+- **File Attachments:** Upload and manage ticket-related attachments with extension/size validation and authorized downloads.
+- **Real-Time Ticket Notifications:** Live topbar notification center, unread badge, toast alerts, and read-state tracking on ticket creation, assignment, and updates.
+- **Dashboard:** View ticket statistics and filter queues by status.
 
 ## User Roles
 
@@ -186,9 +187,28 @@ Open the application:
 http://127.0.0.1:8000/
 ```
 
+## Production Deployment (Docker & PaaS)
+
+### Docker Compose (Recommended)
+
+1. Copy `.env.example` to `.env` and set `DJANGO_SECRET_KEY`, `DB_PASSWORD`, `ALLOWED_HOSTS`, and `CSRF_TRUSTED_ORIGINS`:
+   ```bash
+   cp .env.example .env
+   ```
+2. Build and launch PostgreSQL + Gunicorn + WhiteNoise:
+   ```bash
+   docker compose up --build -d
+   ```
+3. Verify health check:
+   ```bash
+   curl http://localhost:8000/health/
+   ```
+
+### PaaS (Render / Railway / Fly.io)
+- Uses `Procfile` (`migrate` release command + `gunicorn config.wsgi:application`) and `whitenoise` for compressed static asset serving.
+
 ## Future Improvements
 
-- Real-time ticket notifications.
 - Email notifications.
 - Advanced analytics and reporting.
 - Ticket escalation management.

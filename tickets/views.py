@@ -5,10 +5,13 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.http import FileResponse, HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.timesince import timesince
+from django.views.decorators.http import require_POST
 
 from accounts.models import User
 from organization.models import Company, Department, Team, TeamMembership
-from tickets.models import Ticket, TicketAttachment, TicketCategory, TicketComment
+from tickets.models import Notification, Ticket, TicketAttachment, TicketCategory, TicketComment
 
 ALLOWED_ATTACHMENT_EXTS = {".png", ".jpeg", ".jpg", ".pdf"}
 MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024  # 5 MB per file
@@ -24,6 +27,29 @@ def _strip(value):
 def _safe_filename(name):
     cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", os.path.basename(name or "attachment")).strip("._")
     return cleaned or "attachment"
+
+
+def _notify_users(recipients, *, ticket, title, message, kind, exclude_user=None):
+    seen_ids = set()
+    exclude_id = exclude_user.id if exclude_user else None
+    batch = []
+    for recipient in recipients:
+        if not recipient or not recipient.is_active:
+            continue
+        if recipient.id == exclude_id or recipient.id in seen_ids:
+            continue
+        seen_ids.add(recipient.id)
+        batch.append(
+            Notification(
+                recipient=recipient,
+                ticket=ticket,
+                title=title[:150],
+                message=message[:255],
+                kind=kind,
+            )
+        )
+    if batch:
+        Notification.objects.bulk_create(batch)
 
 
 def _can_access_company(user, company):
@@ -181,6 +207,18 @@ def create_tickets(request):
                 file_size=uploaded.size,
             )
 
+        company_staff = list(
+            User.objects.filter(company=company, role__in=["COMPANY_ADMIN", "MANAGER"], is_active=True)
+        )
+        _notify_users(
+            [*company_staff, customer_obj],
+            ticket=ticket_obj,
+            title=f"New Ticket {ticket_number}",
+            message=f"{subject[:90]} ({ticket_obj.get_priority_display()})",
+            kind=Notification.Kind.CREATED,
+            exclude_user=request.user,
+        )
+
         messages.success(
             request,
             f"{ticket_number} Raised of {customer_obj.first_name} {customer_obj.last_name} Successfully!",
@@ -213,7 +251,7 @@ def view_ticket(request, id):
     if not _can_access_ticket(request.user, ticket_obj):
         return HttpResponseForbidden("You do not have permission to view this ticket.")
 
-    ticket = Ticket.objects.filter(id=ticket_obj.id).prefetch_related("tkt_attachment")
+    ticket = Ticket.objects.filter(id=ticket_obj.id).prefetch_related("tkt_attachment", "tkt_comment__user")
     return render(request, "tickets/view_ticket.html", {"ticket": ticket})
 
 
@@ -280,6 +318,15 @@ def assign_to_agents(request, id):
             ticket.priority = priority
         ticket.status = Ticket.Status.ASSIGNED
         ticket.save()
+
+        _notify_users(
+            [agent, ticket.customer_id],
+            ticket=ticket,
+            title=f"Ticket Assigned: {ticket.ticket_number}",
+            message=f"Assigned to {agent.get_full_name()} ({team.name})",
+            kind=Notification.Kind.ASSIGNED,
+            exclude_user=request.user,
+        )
 
         messages.success(request, f"{ticket.ticket_number} Ticket Assigned Successfully To {agent.first_name}")
         return redirect("view_assigned_tickets")
@@ -363,7 +410,58 @@ def ticket_comment(request, id):
         ticket.status = status
         ticket.save()
 
+        company_staff = list(
+            User.objects.filter(company=ticket.company_id, role__in=["COMPANY_ADMIN", "MANAGER"], is_active=True)
+        )
+        _notify_users(
+            [ticket.customer_id, *company_staff],
+            ticket=ticket,
+            title=f"{ticket.ticket_number} Updated ({ticket.get_status_display()})",
+            message=comment[:160],
+            kind=Notification.Kind.STATUS_CHANGED,
+            exclude_user=user,
+        )
+
         messages.success(request, f"Comment Raised Successfully For {ticket.ticket_number}")
         return redirect("view_assigned_tickets")
 
     return render(request, "tickets/ticket_comment.html", {"context": context})
+
+
+@login_required
+def notifications_feed(request):
+    qs = Notification.objects.filter(recipient=request.user).select_related("ticket")
+    unread_count = qs.filter(is_read=False).count()
+    items = []
+    for n in qs[:15]:
+        items.append(
+            {
+                "id": n.id,
+                "title": n.title,
+                "message": n.message,
+                "kind": n.kind,
+                "is_read": n.is_read,
+                "ticket_id": n.ticket_id,
+                "ticket_url": reverse("view_ticket", args=[n.ticket_id]) if n.ticket_id else reverse("dashboard"),
+                "time_ago": f"{timesince(n.created_at)} ago",
+                "created_at": n.created_at.isoformat(),
+            }
+        )
+    return JsonResponse({"unread_count": unread_count, "notifications": items})
+
+
+@login_required
+@require_POST
+def mark_notification_read(request, id):
+    notification = get_object_or_404(Notification, id=id, recipient=request.user)
+    if not notification.is_read:
+        notification.is_read = True
+        notification.save(update_fields=["is_read"])
+    return JsonResponse({"ok": True})
+
+
+@login_required
+@require_POST
+def mark_all_notifications_read(request):
+    Notification.objects.filter(recipient=request.user, is_read=False).update(is_read=True)
+    return JsonResponse({"ok": True})
