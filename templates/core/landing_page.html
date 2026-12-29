@@ -30,13 +30,12 @@
 
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            background-color: var(--sd-sage-bg);
-            background-image:
-                radial-gradient(circle at 82% 10%, rgba(45, 106, 79, 0.11) 0%, transparent 42%),
-                radial-gradient(circle at 12% 72%, rgba(27, 67, 50, 0.08) 0%, transparent 44%),
-                radial-gradient(rgba(27, 67, 50, 0.08) 1px, transparent 1px);
-            background-size: 100% 100%, 100% 100%, 22px 22px;
+            background-color: #f6f8f7;
             color: var(--sd-ink);
+        }
+
+        section[id] {
+            scroll-margin-top: 84px;
         }
 
         .sd-lp-nav {
@@ -123,27 +122,53 @@
 
         .sd-surface-card {
             background: #ffffff;
-            border: 1px solid var(--sd-border);
-            border-radius: 16px;
-            box-shadow: 0 2px 6px rgba(16, 40, 32, 0.04), 0 10px 24px rgba(16, 40, 32, 0.04);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid #dfe5e2;
+            border-radius: 12px;
+            box-shadow: 0 1px 2px rgba(16, 40, 32, 0.04);
+            transition: border-color 0.16s ease, box-shadow 0.16s ease;
         }
 
         .sd-surface-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 14px 32px rgba(16, 40, 32, 0.09);
+            border-color: #b7c9c0;
+            box-shadow: 0 6px 18px rgba(16, 40, 32, 0.06);
+        }
+
+        .sd-cap-eyebrow {
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--sd-green);
+        }
+
+        .sd-cap-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 16px;
+        }
+
+        .sd-cap-tag {
+            font-size: 0.73rem;
+            font-weight: 600;
+            color: #263d33;
+            background: #f3f7f4;
+            border: 1px solid #dde6e0;
+            border-radius: 6px;
+            padding: 3px 9px;
         }
 
         .sd-icon-pill {
-            width: 46px;
-            height: 46px;
-            border-radius: 12px;
-            background: #e6f2ec;
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: #eef5f0;
+            border: 1px solid #d9e7de;
             color: var(--sd-green);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.25rem;
+            font-size: 1.05rem;
         }
 
         .sd-step-num {
@@ -320,76 +345,102 @@
         </div>
     </header>
 
-    <!-- Features Section -->
+    <!-- Features / Core Capabilities Section -->
     <section id="features" class="py-5">
         <div class="container py-3">
-            <div class="text-center mx-auto mb-5" style="max-width: 620px;">
-                <span class="sd-hero-badge mb-2">Core Capabilities</span>
-                <h2 class="fw-bold mt-2 mb-2" style="color: var(--sd-green-deep);">
-                    Everything Office Teams Need to Run Support Smoothly
-                </h2>
-                <p class="mb-0" style="color: var(--sd-muted);">
-                    Clean controls for non-technical staff, strict data isolation for multi-organization deployments.
-                </p>
+            <div class="row align-items-end justify-content-between g-3 mb-4 pb-2">
+                <div class="col-12 col-lg-7">
+                    <div class="sd-cap-eyebrow mb-2">Core Capabilities</div>
+                    <h2 class="fw-bold mb-0" style="color: var(--sd-green-deep); letter-spacing: -0.02em;">
+                        Built for High-Clarity Support Operations
+                    </h2>
+                </div>
+                <div class="col-12 col-lg-5">
+                    <p class="small mb-0 text-lg-end" style="color: var(--sd-muted);">
+                        Simple workflows for office teams with strict tenant isolation.
+                    </p>
+                </div>
             </div>
 
-            <div class="row g-4">
-                <div class="col-12 col-md-6 col-lg-4">
+            <!-- Asymmetric Enterprise Bento Grid -->
+            <div class="row g-3">
+                <!-- Featured Capability 1 -->
+                <div class="col-12 col-lg-6">
+                    <div class="sd-surface-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <span class="sd-icon-pill"><i class="bi bi-bell"></i></span>
+                                <h5 class="fw-bold text-dark mb-0">Real-Time Alerts, Email &amp; Escalations</h5>
+                            </div>
+                            <p class="small mb-0" style="color: var(--sd-muted); line-height: 1.6;">
+                                Keep responders aligned with instant in-app and desktop notifications, automated email updates, and one-click Level 1/Level 2 ticket escalations that automatically elevate priority.
+                            </p>
+                        </div>
+                        <div class="sd-cap-meta">
+                            <span class="sd-cap-tag">Live Notification Feed</span>
+                            <span class="sd-cap-tag">SMTP Email Alerts</span>
+                            <span class="sd-cap-tag">L1 / L2 Escalation</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Featured Capability 2 -->
+                <div class="col-12 col-lg-6">
+                    <div class="sd-surface-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <span class="sd-icon-pill"><i class="bi bi-bar-chart-line"></i></span>
+                                <h5 class="fw-bold text-dark mb-0">Analytics, Dashboard Insights &amp; CSV Export</h5>
+                            </div>
+                            <p class="small mb-0" style="color: var(--sd-muted); line-height: 1.6;">
+                                Monitor resolution rates, escalation ratios, category demand, and agent workload across selectable time windows, or download clean CSV audit reports in one click.
+                            </p>
+                        </div>
+                        <div class="sd-cap-meta">
+                            <span class="sd-cap-tag">Resolution Rate</span>
+                            <span class="sd-cap-tag">Workload Metrics</span>
+                            <span class="sd-cap-tag">CSV Export</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary 4-Column Row -->
+                <div class="col-12 col-sm-6 col-xl-3">
                     <div class="sd-surface-card p-4 h-100">
                         <span class="sd-icon-pill mb-3"><i class="bi bi-buildings"></i></span>
-                        <h5 class="fw-bold text-dark">Multi-Organization Structure</h5>
+                        <h6 class="fw-bold text-dark mb-2">Multi-Tenant Structure</h6>
                         <p class="small mb-0" style="color: var(--sd-muted);">
-                            Manage independent companies, departments, support teams, and ticket categories with strict tenant scoping.
+                            Isolate companies, departments, support teams, and custom categories cleanly.
                         </p>
                     </div>
                 </div>
 
-                <div class="col-12 col-md-6 col-lg-4">
-                    <div class="sd-surface-card p-4 h-100">
-                        <span class="sd-icon-pill mb-3"><i class="bi bi-shield-lock"></i></span>
-                        <h5 class="fw-bold text-dark">Role-Based Access Control</h5>
-                        <p class="small mb-0" style="color: var(--sd-muted);">
-                            Every workspace view and ticket action enforces clear permissions for Workspace Admins, Managers, Support Agents, and Customers.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-12 col-sm-6 col-xl-3">
                     <div class="sd-surface-card p-4 h-100">
                         <span class="sd-icon-pill mb-3"><i class="bi bi-diagram-3"></i></span>
-                        <h5 class="fw-bold text-dark">Cascading Ticket Assignment</h5>
+                        <h6 class="fw-bold text-dark mb-2">Structured Team Routing</h6>
                         <p class="small mb-0" style="color: var(--sd-muted);">
-                            Managers assign tickets seamlessly through structured Department &rarr; Team &rarr; Agent routing.
+                            Assign incoming tickets smoothly across departments, teams, and specialists.
                         </p>
                     </div>
                 </div>
 
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-12 col-sm-6 col-xl-3">
                     <div class="sd-surface-card p-4 h-100">
-                        <span class="sd-icon-pill mb-3"><i class="bi bi-funnel"></i></span>
-                        <h5 class="fw-bold text-dark">Instant Queue Filtering</h5>
+                        <span class="sd-icon-pill mb-3"><i class="bi bi-shield-lock"></i></span>
+                        <h6 class="fw-bold text-dark mb-2">Role-Scoped Permissions</h6>
                         <p class="small mb-0" style="color: var(--sd-muted);">
-                            Jump straight from dashboard KPI cards or filter by status tabs and live search without page reloads.
+                            Dedicated workspaces for Admins, Managers, Agents, and Requesters.
                         </p>
                     </div>
                 </div>
 
-                <div class="col-12 col-md-6 col-lg-4">
+                <div class="col-12 col-sm-6 col-xl-3">
                     <div class="sd-surface-card p-4 h-100">
-                        <span class="sd-icon-pill mb-3"><i class="bi bi-paperclip"></i></span>
-                        <h5 class="fw-bold text-dark">Protected File Attachments</h5>
+                        <span class="sd-icon-pill mb-3"><i class="bi bi-key"></i></span>
+                        <h6 class="fw-bold text-dark mb-2">REST API &amp; Attachments</h6>
                         <p class="small mb-0" style="color: var(--sd-muted);">
-                            Attach screenshots and PDFs when raising tickets with extension validation and authorized download controls.
-                        </p>
-                    </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-lg-4">
-                    <div class="sd-surface-card p-4 h-100">
-                        <span class="sd-icon-pill mb-3"><i class="bi bi-chat-left-text"></i></span>
-                        <h5 class="fw-bold text-dark">Clear Status Lifecycle</h5>
-                        <p class="small mb-0" style="color: var(--sd-muted);">
-                            Track every issue through Open, Assigned, In Progress, Pending, Resolved, and Closed with agent updates.
+                            Integrate scripts via scoped Bearer tokens alongside protected file uploads.
                         </p>
                     </div>
                 </div>
